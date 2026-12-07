@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>눈높이 성장리포트 (원터치 AI 문구 조합형)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary-green: #00854a;
+      --dark-green: #005c32;
+      --mint-soft: #eaf7f0;
+      --cream-bg: #fffdf8;
+      --preview-scale: 0.62;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #dce5ec;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* 상단 플로팅 툴바 (인쇄 및 PNG 저장 시 자동 제외) */
+    .floating-bar {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 10px 20px;
+      border-radius: 50px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      border: 2px solid #16a34a;
+    }
+
+    .guide-tip {
+      font-size: 13px;
+      font-weight: 700;
+      color: #005c32;
+      padding-right: 10px;
+      border-right: 1.5px solid #cbd5e1;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 24px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-kakao { background: #fee500; color: #191919; }
+    .btn-kakao:hover { background: #f5dc00; }
+    .btn-primary { background: #00854a; color: #fff; }
+    .btn-primary:hover { background: #005c32; }
+    .btn-outline { background: #f8fafc; color: #1e293b; border: 1.5px solid #94a3b8; }
+    .btn-outline:hover { background: #e2e8f0; }
+
+    /* A4 캔버스 래퍼 */
+    .canvas-wrapper {
+      width: calc(1000px * var(--preview-scale));
+      height: calc(1414px * var(--preview-scale));
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22);
+      background: #fff;
+      overflow: hidden;
+      position: relative;
+      border-radius: 6px;
+    }
+
+    /* ==========================================================================
+       명세 v2.0 고정 좌표계 (기준: 1000 x 1414 단위)
+       ========================================================================== */
+    #report-canvas {
+      width: 1000px;
+      height: 1414px;
+      transform: scale(var(--preview-scale));
+      transform-origin: top left;
+      position: relative;
+      background-color: #f3fbf6;
+      background-image:
+        linear-gradient(to right, rgba(22, 163, 74, 0.07) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, rgba(22, 163, 74, 0.07) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #1e293b;
+      overflow: hidden;
+    }
+
+    /* 외곽 이중 라운드 프레임 */
+    .report-outer-border {
+      position: absolute;
+      top: 26px;
+      left: 26px;
+      width: 948px;
+      height: 1362px;
+      border: 4px solid #16a34a;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.84);
+      pointer-events: none;
+    }
+    .report-inner-dash {
+      position: absolute;
+      top: 36px;
+      left: 36px;
+      width: 928px;
+      height: 1342px;
+      border: 2px dashed #86efac;
+      border-radius: 26px;
+      pointer-events: none;
+    }
+
+    /* 1. HEADER (중앙 성장리포트 · 우측 세상에서 가장큰학교 심볼) */
+    .header-area {
+      position: absolute;
+      top: 48px;
+      left: 56px;
+      width: 888px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-right-box {
+      position: absolute;
+      right: 6px;
+      top: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .title-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #ffffff;
+      padding: 13px 52px;
+      border-radius: 50px;
+      border: 3.5px solid #16a34a;
+      box-shadow: 0 6px 0 #bbf7d0;
+    }
+    .report-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 50px;
+      font-weight: 700;
+      color: #006837;
+      letter-spacing: 4px;
+    }
+
+    /* 2. MEMBER INFO */
+    .member-info-area {
+      position: absolute;
+      top: 198px;
+      left: 56px;
+      width: 888px;
+      height: 88px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 16px;
+    }
+    .info-card {
+      background: #ffffff;
+      border: 2.5px solid #4ade80;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      gap: 12px;
+      box-shadow: 0 4px 0 #dcfce7;
+    }
+    .info-label {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 17.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .info-card:nth-child(2) .info-label { background: #0d9488; }
+    .info-card:nth-child(3) .info-label { background: #0284c7; }
+
+    .info-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      width: 100%;
+      outline: none;
+      border-bottom: 2px dashed transparent;
+      transition: border-color 0.15s;
+    }
+    .info-value:hover, .info-value:focus {
+      border-bottom-color: #16a34a;
+    }
+
+    /* 3. LEARNING STATUS */
+    .status-area {
+      position: absolute;
+      top: 308px;
+      left: 56px;
+      width: 888px;
+      height: 102px;
+      background: #ffffff;
+      border: 2.5px solid #4ade80;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      padding: 0 26px;
+      justify-content: space-between;
+      box-shadow: 0 4px 0 #dcfce7;
+    }
+    .area-badge {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 2.5px solid #facc15;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 11px 22px;
+      border-radius: 16px;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-options {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 23px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+    .check-item:hover {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .check-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    .check-item.active {
+      color: #005c32;
+      font-weight: 900;
+      background: #dcfce7;
+      border-color: #16a34a;
+      box-shadow: 0 3px 0 #86efac;
+    }
+    .check-item.active .check-circle {
+      border-color: #16a34a;
+      background: #16a34a;
+    }
+
+    /* 4. ATTITUDE 평가표 */
+    .attitude-area {
+      position: absolute;
+      top: 432px;
+      left: 56px;
+      width: 888px;
+      height: 326px;
+      background: #ffffff;
+      border: 2.5px solid #4ade80;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 4px 0 #dcfce7;
+    }
+    .attitude-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .attitude-table th {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      height: 62px;
+      border-right: 1.5px solid #4ade80;
+      user-select: none;
+    }
+    .attitude-table th:first-child {
+      background: #006837;
+    }
+    .attitude-table th:last-child { border-right: none; }
+    .attitude-table td {
+      border-top: 1.5px solid #e2e8f0;
+      border-right: 1.5px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+      height: 66px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .attitude-table td:last-child { border-right: none; }
+    .attitude-table td.row-head {
+      background: #f0fdf4;
+      color: #005c32;
+      font-weight: 900;
+      user-select: none;
+    }
+    .attitude-table td.clickable-cell {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .attitude-table td.clickable-cell:hover {
+      background: #f0fdf4;
+    }
+    .grade-mark {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .grade-mark.checked {
+      background: #16a34a;
+      border-color: #16a34a;
+      box-shadow: 0 3px 8px rgba(22, 163, 74, 0.35);
+    }
+    .grade-mark.checked.grade-0 {
+      background: #f59e0b;
+      border-color: #d97706;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.38);
+    }
+    .grade-mark.checked.grade-1 {
+      background: #16a34a;
+      border-color: #15803d;
+    }
+    .grade-mark.checked.grade-2 {
+      background: #0284c7;
+      border-color: #0369a1;
+    }
+    .grade-mark.checked.grade-3 {
+      background: #f97316;
+      border-color: #ea580c;
+    }
+
+    /* 5. BOTTOM CONTENT */
+    .bottom-area {
+      position: absolute;
+      top: 780px;
+      left: 56px;
+      width: 888px;
+      height: 496px;
+      display: grid;
+      grid-template-columns: 416px 452px;
+      gap: 20px;
+    }
+
+    /* 폴라로이드 감성 사진 액자 */
+    .photo-card {
+      background: #ffffff;
+      border: 3px solid #4ade80;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 496px;
+      box-shadow: 0 5px 0 #dcfce7;
+      position: relative;
+    }
+    .photo-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 110px;
+      height: 22px;
+      background: rgba(253, 224, 71, 0.85);
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+      pointer-events: none;
+    }
+    .photo-header {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #006837;
+      background: #dcfce7;
+      padding: 9px 0;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+    .photo-frame {
+      width: 100%;
+      height: 406px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2.5px dashed #86efac;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .photo-frame:hover {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: none;
+    }
+    .photo-placeholder {
+      text-align: center;
+      color: #475569;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    /* 우측 칭찬 & 보완 카드 */
+    .comment-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: 496px;
+    }
+    .comment-box {
+      flex: 1;
+      background: #fff9fa;
+      border: 3px solid #fb7185;
+      border-radius: 24px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      height: 238px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      position: relative;
+      box-shadow: 0 5px 0 #ffe4e6;
+    }
+    .comment-box:hover {
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.18);
+    }
+    .comment-box.improve {
+      border-color: #38bdf8;
+      background: #f5fbff;
+      box-shadow: 0 5px 0 #e0f2fe;
+    }
+    .comment-box.improve:hover {
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.18);
+    }
+    .comment-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 23px;
+      font-weight: 900;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed #fecdd3;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+    .comment-box.improve .comment-header {
+      border-bottom-color: #bae6fd;
+    }
+    .header-left-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .comment-header.praise-title { color: #be123c; }
+    .comment-header.improve-title { color: #0369a1; }
+
+    .select-hint-tag {
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 12px;
+      background: #ffe4e6;
+      color: #be123c;
+    }
+    .comment-box.improve .select-hint-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .comment-body {
+      font-size: 21px;
+      font-weight: 500;
+      line-height: 1.56;
+      color: #1e293b;
+      word-break: keep-all;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    /* 6. FOOTER */
+    .footer-area {
+      position: absolute;
+      top: 1296px;
+      left: 56px;
+      width: 888px;
+      height: 68px;
+      background: #00854a;
+      border-radius: 20px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .footer-edit {
+      outline: none;
+      border-bottom: 2px dashed transparent;
+    }
+    .footer-edit:hover, .footer-edit:focus {
+      border-bottom-color: #fee500;
+    }
+
+    /* ==========================================================================
+       AI 스마트 추천 멘트 선택 모달 (고가시성 UI/UX)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 2px solid #e2e8f0;
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+    }
+    .modal-top h2 {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+    }
+    .close-btn:hover { background: #e2e8f0; }
+
+    /* 3대 유형 선택 탭 */
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .type-tab {
+      padding: 12px 8px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .type-tab:hover { background: #f1f5f9; }
+    .type-tab.active[data-type="basic"] {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #005c32;
+      box-shadow: 0 3px 0 #86efac;
+    }
+    .type-tab.active[data-type="base"] {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #854d0e;
+      box-shadow: 0 3px 0 #fde047;
+    }
+    .type-tab.active[data-type="top"] {
+      background: #ffedd5;
+      border-color: #f97316;
+      color: #9a3412;
+      box-shadow: 0 3px 0 #fdba74;
+    }
+
+    /* AI 조합 컨트롤 바 */
+    .ai-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e2e8f0;
+    }
+    .ai-desc {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .btn-shuffle {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, background 0.15s;
+    }
+    .btn-shuffle:hover { background: #1e293b; }
+    .btn-shuffle:active { transform: scale(0.96); }
+
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .preset-item {
+      text-align: left;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .preset-item:hover {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12);
+    }
+    .preset-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .preset-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #006837;
+      background: #dcfce7;
+      padding: 2px 9px;
+      border-radius: 8px;
+    }
+    .char-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .custom-edit-box {
+      border-top: 1.5px dashed #cbd5e1;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .custom-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .custom-label-row label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .char-counter {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #00854a;
+    }
+    .char-counter.over {
+      color: #dc2626;
+    }
+    .custom-edit-box textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+      resize: none;
+    }
+    .custom-edit-box textarea:focus {
+      outline: none;
+      border-color: #16a34a;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff; padding: 0; display: block; }
+      .floating-bar, .modal-backdrop, .select-hint-tag { display: none !important; }
+      .canvas-wrapper { width: 210mm; height: 297mm; box-shadow: none; border-radius: 0; }
+      #report-canvas {
+        transform: scale(0.7937);
+        transform-origin: top left;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root { --preview-scale: 0.36; }
+      .guide-tip { display: none; }
+      .type-tab { font-size: 12.5px; padding: 10px 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 간편 액션 바 -->
+  <div class="floating-bar">
+    <span class="guide-tip">💡 동그라미·사진·칭찬/보완 박스를 직접 터치해 선택하세요</span>
+    <button type="button" class="btn btn-kakao" onclick="shareToKakao()">💬 카카오톡 발송</button>
+    <button type="button" class="btn btn-primary" onclick="downloadHighResPNG()">🖼️ 고해상도 PNG 저장</button>
+    <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ A4 인쇄 / PDF</button>
+  </div>
+
+  <!-- 숨김 파일 입력 -->
+  <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+
+  <div class="canvas-wrapper">
+    <div id="report-canvas">
+      <div class="report-outer-border"></div>
+      <div class="report-inner-dash"></div>
+
+      <!-- HEADER -->
+      <header class="header-area">
+        <!-- 중앙 제목: 성장리포트 -->
+        <div class="title-box">
+          <span class="report-title">성장리포트</span>
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M31.5 6.5L41.5 16.5L16 42H6V32L31.5 6.5Z" fill="#ffd43b" stroke="#006837" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M26 12L36 22" stroke="#006837" stroke-width="3"/>
+            <path d="M6 42L12 40L8 36L6 42Z" fill="#006837"/>
+          </svg>
+        </div>
+
+        <!-- 우측 상단 로고: 세상에서 가장큰학교 (DAEKYO 제거 유지) -->
+        <div class="logo-right-box">
+          <svg width="158" height="82" viewBox="0 0 190 80" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="세상에서 가장큰학교">
+            <!-- 상단 지붕 (오렌지 + 옐로우) -->
+            <path d="M60 22L95 5L95 12L64 27L60 22Z" fill="#F37021"/>
+            <path d="M130 22L95 5L95 12L126 27L130 22Z" fill="#FDB913"/>
+            <!-- 중앙 슬로건 -->
+            <text x="95" y="39" text-anchor="middle" fill="#111111" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="14" letter-spacing="-0.5">세상에서</text>
+            <text x="95" y="55" text-anchor="middle" fill="#111111" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="14.5" letter-spacing="-0.5">가장큰학교</text>
+            <!-- 하단 오픈북 곡선 (그린 + 블루) -->
+            <path d="M64 62H80C86 62 91 65 95 70C90 71 84 68 78 67H64V62Z" fill="#3EB575"/>
+            <path d="M126 62H110C104 62 99 65 95 70C100 71 106 68 112 67H126V62Z" fill="#1C92D2"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- MEMBER INFO -->
+      <section class="member-info-area">
+        <div class="info-card">
+          <span class="info-label">회원명</span>
+          <div class="info-value" id="outName" contenteditable="true" spellcheck="false">김민준</div>
+        </div>
+        <div class="info-card">
+          <span class="info-label">선생님</span>
+          <div class="info-value" id="outTeacher" contenteditable="true" spellcheck="false">이서연</div>
+        </div>
+        <div class="info-card">
+          <span class="info-label">학습과목</span>
+          <div class="info-value" id="outSubject" contenteditable="true" spellcheck="false">눈높이수학</div>
+        </div>
+      </section>
+
+      <!-- LEARNING STATUS -->
+      <section class="status-area">
+        <div class="area-badge">🌱 학습 현황</div>
+        <div class="status-options" id="outStatusGroup">
+          <div class="check-item active" onclick="selectStatus(this)">
+            <span class="check-circle">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>계획 달성</span>
+          </div>
+          <div class="check-item" onclick="selectStatus(this)">
+            <span class="check-circle">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>초과 달성</span>
+          </div>
+          <div class="check-item" onclick="selectStatus(this)">
+            <span class="check-circle">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>보완 필요</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTITUDE -->
+      <section class="attitude-area">
+        <table class="attitude-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">학습 태도 평가</th>
+              <th style="width: 19%;">⭐ 매우 좋음</th>
+              <th style="width: 19%;">😊 좋음</th>
+              <th style="width: 19%;">🙂 보통</th>
+              <th style="width: 19%;">💪 노력 필요</th>
+            </tr>
+          </thead>
+          <tbody id="attitudeBody"></tbody>
+        </table>
+      </section>
+
+      <!-- BOTTOM CONTENT -->
+      <section class="bottom-area">
+        <!-- 좌측 사진 프레임 -->
+        <div class="photo-card">
+          <div class="photo-tape"></div>
+          <div class="photo-header">📸 오늘의 반짝이는 학습 모습</div>
+          <div class="photo-frame" onclick="document.getElementById('photoInput').click()" title="클릭하여 학습 사진 변경">
+            <img id="outPhoto" alt="회원 학습 사진" />
+            <div class="photo-placeholder" id="photoPlaceholder">
+              📷 여기를 눌러<br/>아이 학습 사진을<br/>바로 넣어주세요
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측 칭찬 & 보완 포인트 -->
+        <div class="comment-column">
+          <div class="comment-box" onclick="openCommentModal('praise')" title="클릭하여 유형별 AI 칭찬 문구 조합">
+            <div class="comment-header praise-title">
+              <div class="header-left-group">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="#f43f5e" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z"/>
+                </svg>
+                <span>칭찬 포인트</span>
+              </div>
+              <span class="select-hint-tag">유형별 AI 문구 선택 ▾</span>
+            </div>
+            <div class="comment-body" id="outPraise">
+              성실한 태도가 매우 인상적이며 꾸준함이 가장 큰 강점인 아이입니다. 작은 성장들이 모여 큰 변화를 만들고 있어요!
+            </div>
+          </div>
+
+          <div class="comment-box improve" onclick="openCommentModal('improve')" title="클릭하여 유형별 AI 보완 문구 조합">
+            <div class="comment-header improve-title">
+              <div class="header-left-group">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="10" fill="#0284c7"/>
+                  <path d="M7.5 12.5L10.5 15.5L16.5 9" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>보완 포인트</span>
+              </div>
+              <span class="select-hint-tag">유형별 AI 문구 선택 ▾</span>
+            </div>
+            <div class="comment-body" id="outImprove">
+              학습 습관이 자리 잡고 있으니 집중하는 시간을 조금씩 더 늘려간다면 문제 해결력이 한층 탄탄해질 거예요.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="footer-area">
+        <span id="outAcademy" class="footer-edit" contenteditable="true" spellcheck="false" onblur="saveAcademyInfo()">눈높이 러닝센터</span>
+        <span id="outPhone" class="footer-edit" contenteditable="true" spellcheck="false" onblur="saveAcademyInfo()">031-000-0000</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- AI 유형별 멘트 스마트 조합 팝업 모달 -->
+  <div class="modal-backdrop" id="commentModal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2 id="modalTitle">💖 칭찬 포인트 AI 문구 조합</h2>
+        <button type="button" class="close-btn" onclick="closeCommentModal()">✕</button>
+      </div>
+
+      <!-- 3가지 학생 유형 선택 탭 -->
+      <div class="type-tabs" id="typeTabs">
+        <button type="button" class="type-tab active" data-type="basic" onclick="selectStudentType('basic')">🌱 기본 칭찬형</button>
+        <button type="button" class="type-tab" data-type="base" onclick="selectStudentType('base')">💛 기초 학생 안심형</button>
+        <button type="button" class="type-tab" data-type="top" onclick="selectStudentType('top')">🔥 상위권 자극형</button>
+      </div>
+
+      <!-- AI 자동 조합 컨트롤 바 -->
+      <div class="ai-toolbar">
+        <span class="ai-desc" id="aiDescText">선택한 유형의 핵심 문장을 80자 이내로 자동 조합했습니다</span>
+        <button type="button" class="btn-shuffle" onclick="regeneratePresets()">🎲 AI 문구 새로 조합</button>
+      </div>
+
+      <!-- 생성된 추천 문구 리스트 -->
+      <div class="preset-list" id="presetList"></div>
+
+      <!-- 미세 수정 및 글자수 확인 -->
+      <div class="custom-edit-box">
+        <div class="custom-label-row">
+          <label for="customCommentInput">✏️ 문구 선택 후 직접 다듬기</label>
+          <span class="char-counter" id="charCounter">0 / 80자</span>
+        </div>
+        <textarea id="customCommentInput" rows="3" maxlength="95" oninput="updateCharCounter()"></textarea>
+        <button type="button" class="btn btn-primary" style="justify-content: center; padding: 11px;" onclick="applyCustomComment()">선택 내용 리포트에 반영하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ATTITUDE_ROWS = ['집중력', '과제수행', '자기주도', '이해도'];
+    const GRADES = ['매우 좋음', '좋음', '보통', '노력 필요'];
+    const DEFAULT_STATE = { '집중력': '매우 좋음', '과제수행': '좋음', '자기주도': '매우 좋음', '이해도': '좋음' };
+
+    // 3가지 학생 유형별 핵심 문장 풀 (사용자 제공 70개 원문 기반)
+    const STATEMENT_POOLS = {
+      basic: {
+        label: '🌱 기본 칭찬형',
+        items: [
+          '꾸준함이 가장 큰 강점인 아이입니다',
+          '성실한 태도가 매우 인상적입니다',
+          '끝까지 포기하지 않는 모습이 훌륭합니다',
+          '점점 자신감이 자라고 있습니다',
+          '스스로 해내려는 힘이 좋아지고 있습니다',
+          '작은 성장들이 모여 큰 변화를 만들고 있습니다',
+          '학습에 대한 태도가 매우 긍정적입니다',
+          '노력하는 모습이 정말 보기 좋습니다',
+          '매일 조금씩 발전하고 있습니다',
+          '안정적인 학습 흐름을 유지하고 있습니다',
+          '집중력이 점점 좋아지고 있습니다',
+          '학습 습관이 자리 잡고 있습니다',
+          '꾸준히 성장하는 모습이 인상적입니다',
+          '스스로 생각하는 힘이 자라고 있습니다',
+          '문제 해결력이 향상되고 있습니다',
+          '차분하게 학습하는 모습이 좋습니다',
+          '긍정적인 태도가 큰 장점입니다',
+          '점점 더 단단해지고 있습니다',
+          '노력의 결과가 보이기 시작했습니다',
+          '성장이 눈에 보이는 한 달이었습니다',
+          '배움에 대한 자세가 좋습니다',
+          '집중하는 시간이 늘고 있습니다',
+          '성실함이 돋보입니다',
+          '학습에 대한 의지가 강합니다',
+          '좋은 흐름을 유지하고 있습니다',
+          '발전 가능성이 큰 아이입니다',
+          '점점 더 안정된 모습을 보입니다',
+          '자기주도 학습이 자리 잡고 있습니다',
+          '꾸준함이 큰 힘이 되고 있습니다',
+          '성장 속도가 매우 긍정적입니다'
+        ],
+        improveGuides: [
+          '매일 정해진 시간에 학습하는 습관을 조금만 더 다듬으면 지금보다 훨씬 탄탄해질 거예요.',
+          '문제를 끝까지 차분히 읽고 한 번 더 점검하는 습관을 더한다면 실수를 크게 줄일 수 있습니다.',
+          '학습 후반부까지 처음의 집중력을 유지하는 연습을 함께 이어간다면 더욱 빛날 거예요.',
+          '스스로 풀이 과정을 설명해 보는 연습을 더하면 문제 해결력이 한층 높아질 것입니다.',
+          '배운 내용을 그날 바로 가볍게 복습하는 루틴을 더한다면 성장 속도가 배가 될 거예요.'
+        ]
+      },
+      base: {
+        label: '💛 기초 학생 안심형',
+        items: [
+          '천천히 하지만 꾸준히 성장하고 있습니다',
+          '기초가 점점 단단해지고 있습니다',
+          '변화가 보이기 시작했습니다',
+          '학습에 대한 부담이 줄고 있습니다',
+          '이해도가 점점 좋아지고 있습니다',
+          '성장 가능성이 매우 큰 아이입니다',
+          '작은 변화가 큰 발전으로 이어지고 있습니다',
+          '학습 습관이 형성되는 중입니다',
+          '차근차근 잘 따라오고 있습니다',
+          '긍정적인 변화가 이어지고 있습니다',
+          '조금씩 자신감이 생기고 있습니다',
+          '기초 다지기가 잘 진행되고 있습니다',
+          '학습에 적응하고 있습니다',
+          '안정적인 흐름을 만들어가고 있습니다',
+          '반복 학습 효과가 나타나고 있습니다',
+          '이해 속도가 점점 빨라지고 있습니다',
+          '포기하지 않는 모습이 훌륭합니다',
+          '노력의 결과가 나타나고 있습니다',
+          '점진적인 성장이 매우 좋습니다',
+          '학습 태도가 좋아지고 있습니다'
+        ],
+        improveGuides: [
+          '지금처럼 부담 없이 기본 문제를 반복해 익히면 기초 개념이 더욱 단단하게 자리 잡을 거예요.',
+          '틀린 문제도 원리를 차근차근 다시 짚어보며 익힌다면 자신감이 훨씬 커질 것입니다.',
+          '매일 짧은 시간이라도 꾸준히 교재를 펼치는 습관을 이어가면 큰 발전으로 이어질 거예요.',
+          '핵심 개념을 소리 내어 읽으며 천천히 이해하는 연습을 더하면 실수가 자연스레 줄어듭니다.',
+          '조급해하지 않고 한 단계씩 기본기를 다져간다면 다음 과정도 거뜬히 해낼 수 있어요.'
+        ]
+      },
+      top: {
+        label: '🔥 상위권 자극형',
+        items: [
+          '한 단계 더 도약할 준비가 된 학생입니다',
+          '응용력 향상이 기대됩니다',
+          '사고력 확장이 필요한 시점입니다',
+          '심화 학습에 잘 적응하고 있습니다',
+          '높은 집중력이 강점입니다',
+          '완성도가 점점 높아지고 있습니다',
+          '깊이 있는 학습이 가능합니다',
+          '실수만 줄이면 완벽합니다',
+          '상위권 유지력이 뛰어납니다',
+          '사고의 폭이 넓어지고 있습니다',
+          '문제 해결 전략이 좋아지고 있습니다',
+          '응용 문제에서도 강점을 보입니다',
+          '자기 점검 능력이 뛰어납니다',
+          '분석력이 향상되고 있습니다',
+          '한 단계 더 성장할 시기입니다',
+          '심화 도전이 필요합니다',
+          '학습 완성도가 높습니다',
+          '안정적인 상위권입니다',
+          '실력 유지가 매우 잘 되고 있습니다',
+          '도전적인 학습이 필요한 시점입니다'
+        ],
+        improveGuides: [
+          '풀이 후 검산하는 습관으로 사소한 실수만 줄인다면 더욱 완벽한 결과를 만들 수 있어요.',
+          '기본 개념을 넘어 다양한 심화·응용 유형에 도전하며 사고의 폭을 한층 넓혀봅시다.',
+          '여러 풀이 전략을 비교해 보고 스스로 최적의 해법을 찾는 연습을 더하면 크게 도약할 거예요.',
+          '고난도 문항에서도 조건을 꼼꼼히 분석하는 자기 점검 습관을 더한다면 상위권이 굳건해집니다.',
+          '현재의 높은 완성도를 바탕으로 한 단계 높은 심화 학습에 꾸준히 도전해 보길 응원합니다.'
+        ]
+      }
+    };
+
+    let currentEditingType = 'praise';
+    let currentStudentType = 'basic';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedAcademy = localStorage.getItem('daekyo_academy_name');
+      const savedPhone = localStorage.getItem('daekyo_academy_phone');
+      const savedTeacher = localStorage.getItem('daekyo_teacher_name');
+      if (savedAcademy) document.getElementById('outAcademy').textContent = savedAcademy;
+      if (savedPhone) document.getElementById('outPhone').textContent = savedPhone;
+      if (savedTeacher) document.getElementById('outTeacher').textContent = savedTeacher;
+
+      document.getElementById('outTeacher').addEventListener('blur', () => {
+        localStorage.setItem('daekyo_teacher_name', document.getElementById('outTeacher').textContent.trim());
+      });
+
+      renderAttitudeTable();
+    });
+
+    function saveAcademyInfo() {
+      localStorage.setItem('daekyo_academy_name', document.getElementById('outAcademy').textContent.trim());
+      localStorage.setItem('daekyo_academy_phone', document.getElementById('outPhone').textContent.trim());
+    }
+
+    function selectStatus(selectedEl) {
+      document.querySelectorAll('#outStatusGroup .check-item').forEach(el => el.classList.remove('active'));
+      selectedEl.classList.add('active');
+    }
+
+    function renderAttitudeTable() {
+      const tbody = document.getElementById('attitudeBody');
+      tbody.innerHTML = '';
+
+      ATTITUDE_ROWS.forEach(rowName => {
+        const tr = document.createElement('tr');
+        const tdHead = document.createElement('td');
+        tdHead.className = 'row-head';
+        tdHead.textContent = rowName;
+        tr.appendChild(tdHead);
+
+        GRADES.forEach((grade, idx) => {
+          const td = document.createElement('td');
+          td.className = 'clickable-cell';
+          const isChecked = DEFAULT_STATE[rowName] === grade;
+          td.innerHTML = `
+            <div class="grade-mark grade-${idx} ${isChecked ? 'checked' : ''}">
+              ${isChecked ? '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+            </div>
+          `;
+          td.onclick = () => {
+            tr.querySelectorAll('.grade-mark').forEach(mark => {
+              mark.classList.remove('checked');
+              mark.innerHTML = '';
+            });
+            const mark = td.querySelector('.grade-mark');
+            mark.classList.add('checked');
+            mark.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 13L9 17L19 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          };
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 배열 셔플 유틸
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 문장 두 개를 자연스럽게 이어주고 80자 이내로 맞추는 AI 문장 조합 엔진
+    function combineSentencesWithin80(firstRaw, secondRaw, mode) {
+      const s1 = firstRaw.replace(/\.$/, '').trim();
+      const s2 = secondRaw.replace(/\.$/, '').trim();
+
+      // 연결 어미 자연화
+      let bridge = s1;
+      if (s1.endsWith('입니다')) {
+        bridge = s1.replace(/입니다$/, '이며,');
+      } else if (s1.endsWith('습니다')) {
+        bridge = s1.replace(/습니다$/, '고');
+      } else if (s1.endsWith('중입니다')) {
+        bridge = s1.replace(/중입니다$/, '중이며');
+      } else if (s1.endsWith('시점입니다')) {
+        bridge = s1.replace(/시점입니다$/, '시점이므로');
+      } else if (s1.endsWith('시기입니다')) {
+        bridge = s1.replace(/시기입니다$/, '시기이니');
+      } else if (s1.endsWith('학생입니다')) {
+        bridge = s1.replace(/학생입니다$/, '학생으로,');
+      } else if (s1.endsWith('아이입니다')) {
+        bridge = s1.replace(/아이입니다$/, '아이예요.');
+      }
+
+      const ending = mode === 'praise'
+        ? (s2.endsWith('니다') ? s2.replace(/니다$/, '어요!') : s2 + '.')
+        : (s2.endsWith('니다') || s2.endsWith('요') || s2.endsWith('다') ? s2 + '.' : s2 + '!');
+
+      let combined = `${bridge} ${ending}`.replace(/\s+/g, ' ').trim();
+
+      // 80자 초과 시 간결 연결형으로 자동 압축
+      if (combined.length > 80) {
+        const shortS2 = s2.endsWith('니다') ? s2.replace(/니다$/, '어요!') : s2 + '.';
+        combined = `${s1}. ${shortS2}`;
+      }
+      // 그래도 80자를 넘으면 78자 내외에서 문장 단위로 안전 절삭
+      if (combined.length > 80) {
+        combined = combined.slice(0, 79).trim();
+        if (!/[.!?요다]$/.test(combined)) {
+          combined = combined.replace(/[^가-힣a-zA-Z0-9]+$/, '') + '.';
+        }
+      }
+      return combined;
+    }
+
+    // 선택한 유형에 맞춰 5개의 80자 이내 조합 문구 생성
+    function buildPresetsForType(studentType, mode) {
+      const pool = STATEMENT_POOLS[studentType];
+      const shuffledItems = shuffleArray(pool.items);
+      const shuffledGuides = shuffleArray(pool.improveGuides);
+      const results = [];
+
+      for (let i = 0; i < 5; i++) {
+        if (mode === 'praise') {
+          const a = shuffledItems[(i * 2) % shuffledItems.length];
+          const b = shuffledItems[(i * 2 + 1) % shuffledItems.length];
+          const text = combineSentencesWithin80(a, b, 'praise');
+          results.push({
+            badge: `${pool.label} 조합 #${i + 1}`,
+            text
+          });
+        } else {
+          // 보완 포인트는 현재 긍정 상태(Pool) + 맞춤형 보완 코칭(Guide)을 조합해 80자 이내 생성
+          const status = shuffledItems[i % shuffledItems.length];
+          const guide = shuffledGuides[i % shuffledGuides.length];
+          let text = combineSentencesWithin80(status, guide, 'improve');
+          if (text.length > 80) {
+            text = guide.length <= 80 ? guide : guide.slice(0, 79) + '.';
+          }
+          results.push({
+            badge: `${pool.label} 코칭 #${i + 1}`,
+            text
+          });
+        }
+      }
+      return results;
+    }
+
+    function openCommentModal(type) {
+      currentEditingType = type;
+      const modal = document.getElementById('commentModal');
+      const titleEl = document.getElementById('modalTitle');
+      const customInput = document.getElementById('customCommentInput');
+
+      const currentText = (type === 'praise')
+        ? document.getElementById('outPraise').textContent.trim()
+        : document.getElementById('outImprove').textContent.trim();
+
+      titleEl.textContent = (type === 'praise')
+        ? '💖 칭찬 포인트 AI 문구 조합'
+        : '✅ 보완 포인트 AI 문구 조합';
+
+      customInput.value = currentText;
+      updateCharCounter();
+      renderPresetItems();
+      modal.classList.add('open');
+    }
+
+    function selectStudentType(type) {
+      currentStudentType = type;
+      document.querySelectorAll('#typeTabs .type-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+      renderPresetItems();
+    }
+
+    function regeneratePresets() {
+      renderPresetItems();
+    }
+
+    function renderPresetItems() {
+      const listEl = document.getElementById('presetList');
+      listEl.innerHTML = '';
+
+      const presets = buildPresetsForType(currentStudentType, currentEditingType);
+      presets.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-item';
+        btn.innerHTML = `
+          <div class="preset-meta">
+            <span class="preset-badge">${item.badge}</span>
+            <span class="char-pill">${item.text.length}자 / 80자</span>
+          </div>
+          <div>${item.text}</div>
+        `;
+        btn.onclick = () => {
+          applyTextToReport(currentEditingType, item.text);
+          closeCommentModal();
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function updateCharCounter() {
+      const input = document.getElementById('customCommentInput');
+      const counter = document.getElementById('charCounter');
+      const len = input.value.length;
+      counter.textContent = `${len} / 80자`;
+      counter.classList.toggle('over', len > 80);
+    }
+
+    function applyTextToReport(type, text) {
+      if (type === 'praise') {
+        document.getElementById('outPraise').textContent = text;
+      } else {
+        document.getElementById('outImprove').textContent = text;
+      }
+    }
+
+    function applyCustomComment() {
+      const text = document.getElementById('customCommentInput').value.trim();
+      if (text) {
+        applyTextToReport(currentEditingType, text);
+      }
+      closeCommentModal();
+    }
+
+    function closeCommentModal() {
+      document.getElementById('commentModal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target.id === 'commentModal') {
+        closeCommentModal();
+      }
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('outPhoto');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        document.getElementById('photoPlaceholder').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 2480x3508px (300dpi A4) 고해상도 렌더링 (선택 안내 태그 숨김 처리 포함)
+    async function generateHighResCanvas() {
+      await document.fonts.ready;
+      const target = document.getElementById('report-canvas');
+      const clone = target.cloneNode(true);
+      clone.style.transform = 'scale(1)';
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+
+      clone.querySelectorAll('.select-hint-tag').forEach(el => el.remove());
+
+      document.body.appendChild(clone);
+
+      const canvas = await html2canvas(clone, {
+        width: 1000,
+        height: 1414,
+        scale: 2.48,
+        useCORS: true,
+        backgroundColor: '#f3fbf6'
+      });
+
+      document.body.removeChild(clone);
+      return canvas;
+    }
+
+    async function downloadHighResPNG() {
+      const memberName = document.getElementById('outName').textContent.trim() || '회원';
+      const canvas = await generateHighResCanvas();
+      const link = document.createElement('a');
+      link.download = `${memberName}_성장리포트.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    async function shareToKakao() {
+      const memberName = document.getElementById('outName').textContent.trim() || '회원';
+      const canvas = await generateHighResCanvas();
+
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], `${memberName}_성장리포트.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `${memberName} 성장리포트`,
+              text: `${memberName} 회원의 눈높이 성장리포트입니다.`
+            });
+          } catch (err) {
+            if (err.name !== 'AbortError') {
+              alert('공유 중 오류가 발생했습니다. [고해상도 PNG 저장] 후 카카오톡으로 전송해 주세요.');
+            }
+          }
+        } else {
+          const link = document.createElement('a');
+          link.download = `${memberName}_성장리포트.png`;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          alert('PC 환경에서는 이미지가 자동 저장되었습니다.\n다운로드된 PNG 파일을 PC 카카오톡 채팅창으로 드래그하여 발송해 주세요!');
+        }
+      }, 'image/png');
+    }
+  </script>
+</body>
+</html>
