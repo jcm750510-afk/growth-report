@@ -30,6 +30,37 @@
       padding: 16px;
     }
 
+    /* 카톡 인앱 브라우저 안내 배너 */
+    .inapp-banner {
+      display: none;
+      width: 100%;
+      max-width: 620px;
+      background: #191919;
+      color: #fee500;
+      padding: 12px 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+    .inapp-banner.show { display: flex; }
+    .btn-external {
+      background: #fee500;
+      color: #191919;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
     /* 상단 플로팅 툴바 (인쇄 및 PNG 저장 시 자동 제외) */
     .floating-bar {
       position: sticky;
@@ -131,7 +162,7 @@
       pointer-events: none;
     }
 
-    /* 1. HEADER (중앙 성장리포트 · 우측 세상에서 가장큰학교 심볼) */
+    /* 1. HEADER */
     .header-area {
       position: absolute;
       top: 48px;
@@ -562,12 +593,12 @@
     }
 
     /* ==========================================================================
-       AI 스마트 추천 멘트 선택 모달 (고가시성 UI/UX)
+       모달 공통 및 AI 문구 조합기 / 모바일 발송 확인 창
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(4px);
       z-index: 999;
       display: none;
@@ -776,10 +807,59 @@
       border-color: #16a34a;
     }
 
+    /* 모바일 카카오톡 발송 전용 미리보기 모달 */
+    .share-preview-box {
+      background: #f1f5f9;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .share-preview-box img {
+      max-height: 290px;
+      width: auto;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border: 1px solid #cbd5e1;
+    }
+    .share-guide-text {
+      font-size: 13px;
+      color: #334155;
+      text-align: center;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .share-action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-kakao-lg {
+      background: #fee500;
+      color: #191919;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 15px;
+      border-radius: 16px;
+      justify-content: center;
+      box-shadow: 0 4px 0 #eab308;
+    }
+    .btn-save-lg {
+      background: #00854a;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 16px;
+      justify-content: center;
+    }
+
     @media print {
       @page { size: A4 portrait; margin: 0; }
       body { background: #fff; padding: 0; display: block; }
-      .floating-bar, .modal-backdrop, .select-hint-tag { display: none !important; }
+      .floating-bar, .modal-backdrop, .select-hint-tag, .inapp-banner { display: none !important; }
       .canvas-wrapper { width: 210mm; height: 297mm; box-shadow: none; border-radius: 0; }
       #report-canvas {
         transform: scale(0.7937);
@@ -798,10 +878,16 @@
 </head>
 <body>
 
+  <!-- 카카오톡 인앱 브라우저 감지 시 자동 표시되는 외부 브라우저 전환 안내 -->
+  <div class="inapp-banner" id="inappBanner">
+    <span>⚠️ 카톡 내부 화면에서는 이미지 바로 전송이 제한될 수 있습니다.</span>
+    <button type="button" class="btn-external" onclick="openInExternalBrowser()">크롬/사파리로 열기</button>
+  </div>
+
   <!-- 상단 간편 액션 바 -->
   <div class="floating-bar">
     <span class="guide-tip">💡 동그라미·사진·칭찬/보완 박스를 직접 터치해 선택하세요</span>
-    <button type="button" class="btn btn-kakao" onclick="shareToKakao()">💬 카카오톡 발송</button>
+    <button type="button" class="btn btn-kakao" id="kakaoMainBtn" onclick="prepareKakaoShare()">💬 카카오톡 발송</button>
     <button type="button" class="btn btn-primary" onclick="downloadHighResPNG()">🖼️ 고해상도 PNG 저장</button>
     <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ A4 인쇄 / PDF</button>
   </div>
@@ -816,7 +902,6 @@
 
       <!-- HEADER -->
       <header class="header-area">
-        <!-- 중앙 제목: 성장리포트 -->
         <div class="title-box">
           <span class="report-title">성장리포트</span>
           <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -826,16 +911,12 @@
           </svg>
         </div>
 
-        <!-- 우측 상단 로고: 세상에서 가장큰학교 (DAEKYO 제거 유지) -->
         <div class="logo-right-box">
           <svg width="158" height="82" viewBox="0 0 190 80" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="세상에서 가장큰학교">
-            <!-- 상단 지붕 (오렌지 + 옐로우) -->
             <path d="M60 22L95 5L95 12L64 27L60 22Z" fill="#F37021"/>
             <path d="M130 22L95 5L95 12L126 27L130 22Z" fill="#FDB913"/>
-            <!-- 중앙 슬로건 -->
             <text x="95" y="39" text-anchor="middle" fill="#111111" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="14" letter-spacing="-0.5">세상에서</text>
             <text x="95" y="55" text-anchor="middle" fill="#111111" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="14.5" letter-spacing="-0.5">가장큰학교</text>
-            <!-- 하단 오픈북 곡선 (그린 + 블루) -->
             <path d="M64 62H80C86 62 91 65 95 70C90 71 84 68 78 67H64V62Z" fill="#3EB575"/>
             <path d="M126 62H110C104 62 99 65 95 70C100 71 106 68 112 67H126V62Z" fill="#1C92D2"/>
           </svg>
@@ -957,30 +1038,26 @@
   </div>
 
   <!-- AI 유형별 멘트 스마트 조합 팝업 모달 -->
-  <div class="modal-backdrop" id="commentModal" onclick="closeModalOnBackdrop(event)">
+  <div class="modal-backdrop" id="commentModal" onclick="closeModalOnBackdrop(event, 'commentModal')">
     <div class="modal-card">
       <div class="modal-top">
         <h2 id="modalTitle">💖 칭찬 포인트 AI 문구 조합</h2>
-        <button type="button" class="close-btn" onclick="closeCommentModal()">✕</button>
+        <button type="button" class="close-btn" onclick="closeModal('commentModal')">✕</button>
       </div>
 
-      <!-- 3가지 학생 유형 선택 탭 -->
       <div class="type-tabs" id="typeTabs">
         <button type="button" class="type-tab active" data-type="basic" onclick="selectStudentType('basic')">🌱 기본 칭찬형</button>
         <button type="button" class="type-tab" data-type="base" onclick="selectStudentType('base')">💛 기초 학생 안심형</button>
         <button type="button" class="type-tab" data-type="top" onclick="selectStudentType('top')">🔥 상위권 자극형</button>
       </div>
 
-      <!-- AI 자동 조합 컨트롤 바 -->
       <div class="ai-toolbar">
         <span class="ai-desc" id="aiDescText">선택한 유형의 핵심 문장을 80자 이내로 자동 조합했습니다</span>
         <button type="button" class="btn-shuffle" onclick="regeneratePresets()">🎲 AI 문구 새로 조합</button>
       </div>
 
-      <!-- 생성된 추천 문구 리스트 -->
       <div class="preset-list" id="presetList"></div>
 
-      <!-- 미세 수정 및 글자수 확인 -->
       <div class="custom-edit-box">
         <div class="custom-label-row">
           <label for="customCommentInput">✏️ 문구 선택 후 직접 다듬기</label>
@@ -992,18 +1069,38 @@
     </div>
   </div>
 
+  <!-- 모바일 카카오톡 즉시 전송 전용 확인 모달 (User Activation 보안 우회) -->
+  <div class="modal-backdrop" id="shareModal" onclick="closeModalOnBackdrop(event, 'shareModal')">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-top">
+        <h2>💬 리포트 이미지 준비 완료!</h2>
+        <button type="button" class="close-btn" onclick="closeModal('shareModal')">✕</button>
+      </div>
+
+      <div class="share-preview-box">
+        <img id="sharePreviewImg" alt="생성된 리포트 미리보기" />
+        <p class="share-guide-text" id="shareGuideText">
+          아래 노란색 버튼을 누르면 스마트폰 공유 창이 열립니다.<br/>
+          <strong>[카카오톡]</strong>을 선택해 학부모님께 바로 발송해 주세요!
+        </p>
+      </div>
+
+      <div class="share-action-group">
+        <button type="button" class="btn btn-kakao-lg" id="executeShareBtn" onclick="executeInstantShare()">
+          💬 지금 바로 카카오톡으로 보내기
+        </button>
+        <button type="button" class="btn btn-save-lg" onclick="downloadPreparedFile()">
+          📥 내 스마트폰 갤러리(파일)에 저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ATTITUDE_ROWS = ['집중력', '과제수행', '자기주도', '이해도'];
     const GRADES = ['매우 좋음', '좋음', '보통', '노력 필요'];
     const DEFAULT_STATE = { '집중력': '매우 좋음', '과제수행': '좋음', '자기주도': '매우 좋음', '이해도': '좋음' };
 
-    /**
-     * 한국어 맞춤법·어미 무결성을 보장하는 구조화 문장 데이터베이스
-     * - connect: 첫 번째 절로 올 때 자연스러운 연결형 어미
-     * - end: 단독 또는 두 번째 절로 올 때 완벽한 종결형 어미 (해요체/합쇼체 맞춤법 검증 완료)
-     * - tag: 동일 키워드 중복 조합 방지를 위한 의미 태그
-     * - role: 'praise'(칭찬 전용), 'both'(칭찬/보완의 긍정 기반절 공용), 'coach'(보완 코칭 전용)
-     */
     const STATEMENT_POOLS = {
       basic: {
         label: '🌱 기본 칭찬형',
@@ -1115,8 +1212,17 @@
 
     let currentEditingType = 'praise';
     let currentStudentType = 'basic';
+    let preparedShareFile = null;
+    let preparedShareDataUrl = '';
+    let preparedMemberName = '회원';
 
     window.addEventListener('DOMContentLoaded', () => {
+      // 카카오톡 인앱 브라우저 감지
+      const ua = navigator.userAgent.toLowerCase();
+      if (ua.includes('kakaotalk')) {
+        document.getElementById('inappBanner').classList.add('show');
+      }
+
       const savedAcademy = localStorage.getItem('daekyo_academy_name');
       const savedPhone = localStorage.getItem('daekyo_academy_phone');
       const savedTeacher = localStorage.getItem('daekyo_teacher_name');
@@ -1130,6 +1236,17 @@
 
       renderAttitudeTable();
     });
+
+    // 카카오톡 인앱 브라우저 -> 외부 브라우저 강제 전환
+    function openInExternalBrowser() {
+      const currentUrl = window.location.href;
+      const ua = navigator.userAgent.toLowerCase();
+      if (ua.includes('android')) {
+        location.href = `intent://${currentUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`;
+      } else {
+        location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(currentUrl)}`;
+      }
+    }
 
     function saveAcademyInfo() {
       localStorage.setItem('daekyo_academy_name', document.getElementById('outAcademy').textContent.trim());
@@ -1186,11 +1303,6 @@
       return copy;
     }
 
-    /**
-     * 문법·맞춤법 무결성 AI 문장 조합기 (공백 포함 80자 이내 엄격 준수)
-     * - 칭찬 포인트: praise / both 역할의 서로 다른 의미 태그 2절 조합
-     * - 보완 포인트: 긍정 인정절(both/praise) + 맞춤형 코칭절(coach) 조합
-     */
     function buildPresetsForType(studentType, mode) {
       const pool = STATEMENT_POOLS[studentType];
       const results = [];
@@ -1201,7 +1313,6 @@
 
         for (let i = 0; i < praisePool.length && results.length < 5; i++) {
           const first = praisePool[i];
-          // 의미(tag)가 겹치지 않고 합산 길이가 80자 이내인 두 번째 절 탐색
           const second = praisePool.find(c =>
             c !== first &&
             c.tag !== first.tag &&
@@ -1219,7 +1330,6 @@
           }
         }
       } else {
-        // 보완 포인트: 칭찬/인정절 1개 + 보완 코칭절 1개 조합
         const basePool = shuffleArray(pool.clauses.filter(c => c.role === 'both' || c.role === 'praise'));
         const coachPool = shuffleArray([
           ...pool.improveCoaches,
@@ -1298,7 +1408,7 @@
         `;
         btn.onclick = () => {
           applyTextToReport(currentEditingType, item.text);
-          closeCommentModal();
+          closeModal('commentModal');
         };
         listEl.appendChild(btn);
       });
@@ -1325,16 +1435,16 @@
       if (text) {
         applyTextToReport(currentEditingType, text);
       }
-      closeCommentModal();
+      closeModal('commentModal');
     }
 
-    function closeCommentModal() {
-      document.getElementById('commentModal').classList.remove('open');
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
     }
 
-    function closeModalOnBackdrop(event) {
-      if (event.target.id === 'commentModal') {
-        closeCommentModal();
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
       }
     }
 
@@ -1351,7 +1461,7 @@
       reader.readAsDataURL(file);
     }
 
-    // 2480x3508px (300dpi A4) 고해상도 렌더링 (선택 안내 태그 숨김 처리 포함)
+    // 2480x3508px (300dpi A4) 고해상도 렌더링
     async function generateHighResCanvas() {
       await document.fonts.ready;
       const target = document.getElementById('report-canvas');
@@ -1386,32 +1496,72 @@
       link.click();
     }
 
-    async function shareToKakao() {
-      const memberName = document.getElementById('outName').textContent.trim() || '회원';
-      const canvas = await generateHighResCanvas();
+    /**
+     * 1단계: 이미지를 먼저 생성하여 파일 객체로 준비한 뒤 확인 창 오픈
+     * (비동기 대기 시간으로 인한 모바일 브라우저 공유 차단 방지)
+     */
+    async function prepareKakaoShare() {
+      const btn = document.getElementById('kakaoMainBtn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ 이미지 생성 중...';
+      btn.disabled = true;
 
-      canvas.toBlob(async (blob) => {
-        const file = new File([blob], `${memberName}_성장리포트.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              files: [file],
-              title: `${memberName} 성장리포트`,
-              text: `${memberName} 회원의 눈높이 성장리포트입니다.`
-            });
-          } catch (err) {
-            if (err.name !== 'AbortError') {
-              alert('공유 중 오류가 발생했습니다. [고해상도 PNG 저장] 후 카카오톡으로 전송해 주세요.');
-            }
-          }
+      try {
+        preparedMemberName = document.getElementById('outName').textContent.trim() || '회원';
+        const canvas = await generateHighResCanvas();
+        preparedShareDataUrl = canvas.toDataURL('image/png');
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        preparedShareFile = new File([blob], `${preparedMemberName}_성장리포트.png`, { type: 'image/png' });
+
+        document.getElementById('sharePreviewImg').src = preparedShareDataUrl;
+
+        const canNativeFileShare = !!(navigator.canShare && navigator.canShare({ files: [preparedShareFile] }));
+        const shareBtn = document.getElementById('executeShareBtn');
+        const guideText = document.getElementById('shareGuideText');
+
+        if (canNativeFileShare) {
+          shareBtn.style.display = 'inline-flex';
+          guideText.innerHTML = '아래 노란색 버튼을 누르면 스마트폰 공유 창이 열립니다.<br/><strong>[카카오톡]</strong>을 선택해 학부모님께 바로 발송해 주세요!';
         } else {
-          const link = document.createElement('a');
-          link.download = `${memberName}_성장리포트.png`;
-          link.href = URL.createObjectURL(blob);
-          link.click();
-          alert('PC 환경에서는 이미지가 자동 저장되었습니다.\n다운로드된 PNG 파일을 PC 카카오톡 채팅창으로 드래그하여 발송해 주세요!');
+          shareBtn.style.display = 'none';
+          guideText.innerHTML = '현재 브라우저(PC 또는 카톡 내부 창)에서는 직접 파일 공유가 제한됩니다.<br/>아래 <strong>[내 스마트폰 갤러리에 저장]</strong>을 누른 뒤 카톡으로 전송해 주세요!';
         }
-      }, 'image/png');
+
+        document.getElementById('shareModal').classList.add('open');
+      } catch (err) {
+        alert('리포트 이미지 생성 중 오류가 발생했습니다. [고해상도 PNG 저장]을 이용해 주세요.');
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    /**
+     * 2단계: 사용자 직접 터치 이벤트 안에서 0.01초 만에 즉시 navigator.share 실행
+     */
+    async function executeInstantShare() {
+      if (!preparedShareFile) return;
+
+      try {
+        await navigator.share({
+          files: [preparedShareFile],
+          title: `${preparedMemberName} 성장리포트`
+        });
+        closeModal('shareModal');
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          alert('공유 창을 열 수 없는 브라우저 환경입니다. 아래 [내 스마트폰 갤러리에 저장하기] 버튼을 눌러 이미지를 저장한 뒤 카카오톡으로 보내주세요!');
+        }
+      }
+    }
+
+    function downloadPreparedFile() {
+      if (!preparedShareDataUrl) return;
+      const link = document.createElement('a');
+      link.download = `${preparedMemberName}_성장리포트.png`;
+      link.href = preparedShareDataUrl;
+      link.click();
     }
   </script>
 </body>
