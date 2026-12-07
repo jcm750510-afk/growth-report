@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>눈높이 성장리포트 (원터치 AI 문구 조합형)</title>
+  <title>눈높이 성장리포트 (과목 맞춤 AI 문구 조합형)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -206,7 +206,7 @@
       width: 888px;
       height: 88px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.15fr;
+      grid-template-columns: 0.9fr 0.9fr 1.35fr;
       gap: 16px;
     }
     .info-card {
@@ -215,9 +215,10 @@
       border-radius: 20px;
       display: flex;
       align-items: center;
-      padding: 0 18px;
+      padding: 0 16px;
       gap: 12px;
       box-shadow: 0 4px 0 #dcfce7;
+      position: relative;
     }
     .info-label {
       background: #16a34a;
@@ -243,6 +244,35 @@
     }
     .info-value:hover, .info-value:focus {
       border-bottom-color: #16a34a;
+    }
+
+    /* 과목 스크롤 선택 트리거 */
+    .subject-card {
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .subject-card:hover {
+      background: #f0f9ff;
+      border-color: #0284c7;
+    }
+    .subject-selector-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 23px;
+      font-weight: 900;
+      color: #0f172a;
+      user-select: none;
+    }
+    .subject-arrow-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0284c7;
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
     }
 
     /* 3. LEARNING STATUS */
@@ -593,7 +623,7 @@
     }
 
     /* ==========================================================================
-       모달 공통 및 AI 문구 조합기 / 모바일 발송 확인 창
+       모달 공통 / 과목 스크롤 선택기 / AI 문구 조합기 / 모바일 발송 창
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -650,6 +680,81 @@
       color: #334155;
     }
     .close-btn:hover { background: #e2e8f0; }
+
+    /* 과목 스크롤 선택 리스트 */
+    .subject-scroll-list {
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .subject-scroll-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .subject-scroll-list::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 10px;
+    }
+    .subject-option-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .subject-option-btn:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .subject-option-btn.selected {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .subject-domain-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* 현재 선택된 과목 표시 배지 (AI 모달 상단) */
+    .active-subject-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      color: #0369a1;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .btn-change-subj {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     /* 3대 유형 선택 탭 */
     .type-tabs {
@@ -859,7 +964,7 @@
     @media print {
       @page { size: A4 portrait; margin: 0; }
       body { background: #fff; padding: 0; display: block; }
-      .floating-bar, .modal-backdrop, .select-hint-tag, .inapp-banner { display: none !important; }
+      .floating-bar, .modal-backdrop, .select-hint-tag, .subject-arrow-badge, .inapp-banner { display: none !important; }
       .canvas-wrapper { width: 210mm; height: 297mm; box-shadow: none; border-radius: 0; }
       #report-canvas {
         transform: scale(0.7937);
@@ -886,7 +991,7 @@
 
   <!-- 상단 간편 액션 바 -->
   <div class="floating-bar">
-    <span class="guide-tip">💡 동그라미·사진·칭찬/보완 박스를 직접 터치해 선택하세요</span>
+    <span class="guide-tip">💡 과목·동그라미·사진·칭찬/보완 박스를 터치해 선택하세요</span>
     <button type="button" class="btn btn-kakao" id="kakaoMainBtn" onclick="prepareKakaoShare()">💬 카카오톡 발송</button>
     <button type="button" class="btn btn-primary" onclick="downloadHighResPNG()">🖼️ 고해상도 PNG 저장</button>
     <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ A4 인쇄 / PDF</button>
@@ -933,9 +1038,12 @@
           <span class="info-label">선생님</span>
           <div class="info-value" id="outTeacher" contenteditable="true" spellcheck="false">이서연</div>
         </div>
-        <div class="info-card">
+        <div class="info-card subject-card" onclick="openSubjectModal()" title="터치하여 학습과목 선택">
           <span class="info-label">학습과목</span>
-          <div class="info-value" id="outSubject" contenteditable="true" spellcheck="false">눈높이수학</div>
+          <div class="subject-selector-display">
+            <span id="outSubject">눈높이 수학</span>
+            <span class="subject-arrow-badge">선택 ▾</span>
+          </div>
         </div>
       </section>
 
@@ -996,7 +1104,7 @@
 
         <!-- 우측 칭찬 & 보완 포인트 -->
         <div class="comment-column">
-          <div class="comment-box" onclick="openCommentModal('praise')" title="클릭하여 유형별 AI 칭찬 문구 조합">
+          <div class="comment-box" onclick="openCommentModal('praise')" title="클릭하여 과목·유형별 AI 칭찬 문구 조합">
             <div class="comment-header praise-title">
               <div class="header-left-group">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="#f43f5e" xmlns="http://www.w3.org/2000/svg">
@@ -1004,14 +1112,14 @@
                 </svg>
                 <span>칭찬 포인트</span>
               </div>
-              <span class="select-hint-tag">유형별 AI 문구 선택 ▾</span>
+              <span class="select-hint-tag">과목 맞춤 AI 문구 ▾</span>
             </div>
             <div class="comment-body" id="outPraise">
               성실한 태도가 매우 인상적이고, 꾸준함이 가장 큰 강점입니다. 작은 성장들이 모여 큰 변화를 만들고 있어요!
             </div>
           </div>
 
-          <div class="comment-box improve" onclick="openCommentModal('improve')" title="클릭하여 유형별 AI 보완 문구 조합">
+          <div class="comment-box improve" onclick="openCommentModal('improve')" title="클릭하여 과목·유형별 AI 보완 문구 조합">
             <div class="comment-header improve-title">
               <div class="header-left-group">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1020,10 +1128,10 @@
                 </svg>
                 <span>보완 포인트</span>
               </div>
-              <span class="select-hint-tag">유형별 AI 문구 선택 ▾</span>
+              <span class="select-hint-tag">과목 맞춤 AI 문구 ▾</span>
             </div>
             <div class="comment-body" id="outImprove">
-              학습 습관이 잘 자리 잡고 있으니, 집중하는 시간을 조금씩 더 늘려간다면 문제 해결력이 한층 탄탄해질 거예요.
+              학습 습관이 잘 자리 잡고 있으니, 풀이 과정을 차분히 점검하는 습관을 더하면 연산 정확도가 한층 높아져요.
             </div>
           </div>
         </div>
@@ -1037,7 +1145,18 @@
     </div>
   </div>
 
-  <!-- AI 유형별 멘트 스마트 조합 팝업 모달 -->
+  <!-- 학습과목 스크롤 선택 팝업 모달 -->
+  <div class="modal-backdrop" id="subjectModal" onclick="closeModalOnBackdrop(event, 'subjectModal')">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-top">
+        <h2>📚 학습과목 선택 (스크롤)</h2>
+        <button type="button" class="close-btn" onclick="closeModal('subjectModal')">✕</button>
+      </div>
+      <div class="subject-scroll-list" id="subjectScrollList"></div>
+    </div>
+  </div>
+
+  <!-- AI 유형별·과목별 멘트 스마트 조합 팝업 모달 -->
   <div class="modal-backdrop" id="commentModal" onclick="closeModalOnBackdrop(event, 'commentModal')">
     <div class="modal-card">
       <div class="modal-top">
@@ -1045,14 +1164,22 @@
         <button type="button" class="close-btn" onclick="closeModal('commentModal')">✕</button>
       </div>
 
+      <!-- 현재 적용된 과목 안내 바 -->
+      <div class="active-subject-banner">
+        <span>📘 적용 과목: <strong id="modalSubjectLabel">눈높이 수학</strong> (과목 특화 문구 자동 반영)</span>
+        <button type="button" class="btn-change-subj" onclick="switchModalToSubject()">과목 변경</button>
+      </div>
+
+      <!-- 3가지 학생 유형 선택 탭 -->
       <div class="type-tabs" id="typeTabs">
         <button type="button" class="type-tab active" data-type="basic" onclick="selectStudentType('basic')">🌱 기본 칭찬형</button>
         <button type="button" class="type-tab" data-type="base" onclick="selectStudentType('base')">💛 기초 학생 안심형</button>
         <button type="button" class="type-tab" data-type="top" onclick="selectStudentType('top')">🔥 상위권 자극형</button>
       </div>
 
+      <!-- AI 조합 컨트롤 바 -->
       <div class="ai-toolbar">
-        <span class="ai-desc" id="aiDescText">선택한 유형의 핵심 문장을 80자 이내로 자동 조합했습니다</span>
+        <span class="ai-desc">선택 과목과 유형에 맞춰 80자 이내로 자동 조합했습니다</span>
         <button type="button" class="btn-shuffle" onclick="regeneratePresets()">🎲 AI 문구 새로 조합</button>
       </div>
 
@@ -1069,7 +1196,7 @@
     </div>
   </div>
 
-  <!-- 모바일 카카오톡 즉시 전송 전용 확인 모달 (User Activation 보안 우회) -->
+  <!-- 모바일 카카오톡 즉시 전송 전용 확인 모달 -->
   <div class="modal-backdrop" id="shareModal" onclick="closeModalOnBackdrop(event, 'shareModal')">
     <div class="modal-card" style="max-width: 440px;">
       <div class="modal-top">
@@ -1101,7 +1228,19 @@
     const GRADES = ['매우 좋음', '좋음', '보통', '노력 필요'];
     const DEFAULT_STATE = { '집중력': '매우 좋음', '과제수행': '좋음', '자기주도': '매우 좋음', '이해도': '좋음' };
 
-    const STATEMENT_POOLS = {
+    // 7개 지정 과목 및 영역 매핑
+    const SUBJECT_LIST = [
+      { name: '눈높이 국어', domain: 'lang', label: '독해·어휘' },
+      { name: '눈높이 수학', domain: 'math', label: '연산·문제해결' },
+      { name: '눈높이 사고력 수학', domain: 'math', label: '논리·사고력' },
+      { name: '눈높이 영어', domain: 'eng', label: '듣기·읽기·표현' },
+      { name: '눈높이 한글', domain: 'lang', label: '글자·낱말·읽기' },
+      { name: '눈높이 한자', domain: 'lang', label: '한자·어휘·필순' },
+      { name: '눈높이 놀이똑똑', domain: 'play', label: '탐구·인지·놀이' }
+    ];
+
+    // 1) 공통 3대 유형 기반 문장 풀 (사용자 제공 70개 핵심 문장 구조화)
+    const COMMON_POOLS = {
       basic: {
         label: '🌱 기본 칭찬형',
         clauses: [
@@ -1117,31 +1256,8 @@
           { tag: '흐름', role: 'both', connect: '안정적인 학습 흐름을 유지하고 있고,', end: '안정적인 학습 흐름을 유지하고 있습니다.' },
           { tag: '집중력', role: 'both', connect: '집중력이 점점 좋아지고 있으며,', end: '집중력이 점점 좋아지고 있어요!' },
           { tag: '습관', role: 'both', connect: '학습 습관이 잘 자리 잡고 있고,', end: '학습 습관이 잘 자리 잡고 있습니다.' },
-          { tag: '성장', role: 'praise', connect: '꾸준히 성장하는 모습이 인상적이며,', end: '꾸준히 성장하는 모습이 인상적이에요!' },
-          { tag: '사고력', role: 'both', connect: '스스로 생각하는 힘이 자라고 있고,', end: '스스로 생각하는 힘이 자라고 있어요!' },
-          { tag: '문제해결', role: 'both', connect: '문제 해결력이 향상되고 있으며,', end: '문제 해결력이 향상되고 있습니다.' },
           { tag: '차분함', role: 'both', connect: '차분하게 학습하는 모습이 좋고,', end: '차분하게 학습하는 모습이 좋습니다.' },
-          { tag: '태도', role: 'both', connect: '긍정적인 태도가 큰 장점이며,', end: '긍정적인 태도가 큰 장점입니다.' },
-          { tag: '단단함', role: 'praise', connect: '실력이 점점 더 단단해지고 있고,', end: '실력이 점점 더 단단해지고 있어요!' },
-          { tag: '노력', role: 'praise', connect: '노력의 결과가 보이기 시작했고,', end: '노력의 결과가 보이기 시작했어요!' },
-          { tag: '성장', role: 'praise', connect: '성장이 눈에 보이는 한 달이었으며,', end: '성장이 눈에 보이는 한 달이었습니다.' },
-          { tag: '자세', role: 'both', connect: '배움에 대한 자세가 바르고,', end: '배움에 대한 자세가 매우 좋습니다.' },
-          { tag: '집중력', role: 'both', connect: '집중하는 시간이 늘고 있으며,', end: '집중하는 시간이 늘고 있어요!' },
-          { tag: '성실함', role: 'both', connect: '성실함이 돋보이는 학생으로,', end: '성실함이 매우 돋보입니다.' },
-          { tag: '의지', role: 'both', connect: '학습에 대한 의지가 강하고,', end: '학습에 대한 의지가 강합니다.' },
-          { tag: '흐름', role: 'both', connect: '좋은 학습 흐름을 유지하고 있으며,', end: '좋은 흐름을 유지하고 있어요!' },
-          { tag: '가능성', role: 'praise', connect: '발전 가능성이 큰 아이로,', end: '발전 가능성이 매우 큰 아이입니다.' },
-          { tag: '안정감', role: 'both', connect: '점점 더 안정된 모습을 보이며,', end: '점점 더 안정된 모습을 보입니다.' },
-          { tag: '자기주도', role: 'both', connect: '자기주도 학습이 자리 잡고 있고,', end: '자기주도 학습이 잘 자리 잡고 있어요!' },
-          { tag: '꾸준함', role: 'praise', connect: '꾸준함이 큰 힘이 되고 있으며,', end: '꾸준함이 큰 힘이 되고 있습니다.' },
-          { tag: '성장', role: 'praise', connect: '성장 속도가 매우 긍정적이어서,', end: '성장 속도가 매우 긍정적이에요!' }
-        ],
-        improveCoaches: [
-          { tag: '습관', text: '매일 정해진 시간에 학습하는 루틴을 더한다면 실력이 훨씬 탄탄해질 거예요.' },
-          { tag: '실수예방', text: '문제를 끝까지 읽고 한 번 더 점검하는 습관을 더하면 실수를 줄일 수 있어요.' },
-          { tag: '집중력', text: '학습 후반부까지 처음의 집중력을 유지하는 연습을 함께 이어가면 더욱 좋아요.' },
-          { tag: '사고력', text: '풀이 과정을 스스로 설명해 보는 연습을 더하면 문제 해결력이 한층 높아져요.' },
-          { tag: '복습', text: '배운 내용을 그날 바로 가볍게 복습하는 습관을 더하면 성장 속도가 배가 됩니다.' }
+          { tag: '자세', role: 'both', connect: '배움에 대한 자세가 바르고,', end: '배움에 대한 자세가 매우 좋습니다.' }
         ]
       },
       base: {
@@ -1152,72 +1268,177 @@
           { tag: '변화', role: 'praise', connect: '좋은 변화가 보이기 시작했고,', end: '긍정적인 변화가 보이기 시작했어요!' },
           { tag: '부담완화', role: 'both', connect: '학습에 대한 부담이 줄고 있으며,', end: '학습에 대한 부담이 줄고 있습니다.' },
           { tag: '이해도', role: 'both', connect: '이해도가 점점 좋아지고 있고,', end: '이해도가 점점 좋아지고 있어요!' },
-          { tag: '가능성', role: 'praise', connect: '성장 가능성이 매우 큰 아이로,', end: '성장 가능성이 매우 큰 아이입니다.' },
-          { tag: '변화', role: 'praise', connect: '작은 변화가 큰 발전으로 이어지고 있으며,', end: '작은 변화가 큰 발전으로 이어지고 있어요!' },
           { tag: '습관', role: 'both', connect: '학습 습관이 차근차근 형성되는 중이고,', end: '학습 습관이 잘 형성되고 있습니다.' },
           { tag: '적응', role: 'both', connect: '차근차근 잘 따라오고 있으며,', end: '차근차근 잘 따라오고 있어요!' },
-          { tag: '변화', role: 'both', connect: '긍정적인 변화가 이어지고 있고,', end: '긍정적인 변화가 이어지고 있습니다.' },
           { tag: '자신감', role: 'both', connect: '조금씩 자신감이 생기고 있으며,', end: '조금씩 자신감이 생기고 있어요!' },
           { tag: '기초', role: 'both', connect: '기초 다지기가 잘 진행되고 있고,', end: '기초 다지기가 잘 진행되고 있습니다.' },
-          { tag: '적응', role: 'both', connect: '학습에 안정적으로 적응하고 있으며,', end: '학습에 잘 적응하고 있습니다.' },
-          { tag: '흐름', role: 'both', connect: '안정적인 흐름을 만들어가고 있고,', end: '안정적인 흐름을 만들어가고 있어요!' },
           { tag: '반복학습', role: 'both', connect: '반복 학습 효과가 나타나고 있으며,', end: '반복 학습 효과가 나타나고 있습니다.' },
-          { tag: '이해도', role: 'both', connect: '이해 속도가 점점 빨라지고 있고,', end: '이해 속도가 점점 빨라지고 있어요!' },
           { tag: '끈기', role: 'both', connect: '포기하지 않는 모습이 훌륭하며,', end: '끝까지 포기하지 않는 모습이 훌륭해요!' },
-          { tag: '노력', role: 'praise', connect: '노력의 결과가 나타나고 있고,', end: '노력의 결과가 나타나고 있습니다.' },
-          { tag: '성장', role: 'praise', connect: '점진적인 성장이 매우 좋으며,', end: '점진적인 성장이 매우 좋습니다.' },
           { tag: '태도', role: 'both', connect: '학습 태도가 날마다 좋아지고 있고,', end: '학습 태도가 점점 좋아지고 있어요!' }
-        ],
-        improveCoaches: [
-          { tag: '기초', text: '지금처럼 기본 문제를 반복해 익힌다면 기초 개념이 더욱 단단하게 자리 잡을 거예요.' },
-          { tag: '원리이해', text: '틀린 문제도 원리를 차근차근 다시 짚어보며 익히면 자신감이 훨씬 커질 것입니다.' },
-          { tag: '습관', text: '매일 짧은 시간이라도 꾸준히 교재를 펼치는 습관을 이어가면 큰 발전이 있을 거예요.' },
-          { tag: '이해도', text: '핵심 개념을 소리 내어 읽으며 천천히 이해하는 연습을 더하면 실수가 자연스레 줄어요.' },
-          { tag: '자신감', text: '조급해하지 않고 한 단계씩 기본기를 다져간다면 다음 과정도 거뜬히 해낼 수 있어요.' }
         ]
       },
       top: {
         label: '🔥 상위권 자극형',
         clauses: [
           { tag: '도약', role: 'both', connect: '한 단계 더 도약할 준비가 된 학생으로,', end: '한 단계 더 도약할 준비가 된 학생입니다.' },
-          { tag: '응용력', role: 'praise', connect: '응용력 향상이 매우 기대되며,', end: '앞으로 응용력 향상이 더욱 기대돼요!' },
-          { tag: '사고력', role: 'coach', connect: '사고력 확장이 필요한 시점이므로,', end: '사고력 확장을 위한 심화 도전이 좋아요.' },
-          { tag: '심화학습', role: 'both', connect: '심화 학습에 잘 적응하고 있으며,', end: '심화 학습에 잘 적응하고 있습니다.' },
           { tag: '집중력', role: 'both', connect: '높은 집중력이 큰 강점이고,', end: '높은 집중력이 가장 큰 강점입니다.' },
           { tag: '완성도', role: 'both', connect: '학습 완성도가 점점 높아지고 있으며,', end: '완성도가 점점 높아지고 있어요!' },
           { tag: '깊이', role: 'both', connect: '깊이 있는 학습이 가능한 학생으로,', end: '깊이 있는 학습이 가능합니다.' },
-          { tag: '정확도', role: 'coach', connect: '실수만 줄이면 더욱 완벽해지므로,', end: '검산으로 실수만 줄이면 완벽해요!' },
           { tag: '상위권', role: 'both', connect: '상위권 유지력이 매우 뛰어나며,', end: '상위권 유지력이 뛰어납니다.' },
-          { tag: '사고력', role: 'both', connect: '사고의 폭이 넓어지고 있고,', end: '사고의 폭이 넓어지고 있어요!' },
-          { tag: '전략', role: 'both', connect: '문제 해결 전략이 좋아지고 있으며,', end: '문제 해결 전략이 좋아지고 있습니다.' },
-          { tag: '응용력', role: 'both', connect: '응용 문제에서도 강점을 보이고,', end: '응용 문제에서도 강점을 보입니다.' },
           { tag: '자기점검', role: 'both', connect: '자기 점검 능력이 뛰어나며,', end: '자기 점검 능력이 뛰어납니다.' },
-          { tag: '분석력', role: 'both', connect: '문제 분석력이 향상되고 있고,', end: '분석력이 날마다 향상되고 있어요!' },
-          { tag: '성장', role: 'coach', connect: '한 단계 더 성장할 시기이므로,', end: '한 단계 더 도약할 최적의 시기입니다.' },
-          { tag: '심화학습', role: 'coach', connect: '심화 도전이 필요한 시점이니,', end: '새로운 심화 문제에 도전해 봅시다!' },
           { tag: '완성도', role: 'both', connect: '학습 완성도가 매우 높으며,', end: '학습 완성도가 매우 높습니다.' },
-          { tag: '상위권', role: 'both', connect: '안정적인 상위권을 유지하고 있고,', end: '안정적인 상위권 실력을 갖추고 있어요!' },
-          { tag: '실력유지', role: 'both', connect: '실력 유지가 매우 잘 되고 있으며,', end: '실력 유지가 매우 잘 되고 있습니다.' },
-          { tag: '도전', role: 'coach', connect: '도전적인 학습이 필요한 시점이므로,', end: '도전적인 심화 학습을 이어가면 좋아요.' }
-        ],
-        improveCoaches: [
-          { tag: '정확도', text: '풀이 후 검산하는 습관으로 사소한 실수만 줄인다면 더욱 완벽한 결과를 만들 수 있어요.' },
-          { tag: '심화학습', text: '기본 개념을 넘어 다양한 심화·응용 유형에 도전하며 사고의 폭을 한층 넓혀봅시다.' },
-          { tag: '전략', text: '여러 풀이 전략을 비교해 보고 스스로 최적의 해법을 찾는 연습을 더하면 크게 도약해요.' },
-          { tag: '분석력', text: '고난도 문항에서도 조건을 꼼꼼히 분석하는 자기 점검 습관을 더하면 상위권이 굳건해져요.' },
-          { tag: '도전', text: '현재의 높은 완성도를 바탕으로 한 단계 높은 심화 학습에 꾸준히 도전해 보길 응원합니다.' }
+          { tag: '실력유지', role: 'both', connect: '실력 유지가 매우 잘 되고 있으며,', end: '실력 유지가 매우 잘 되고 있습니다.' }
         ]
+      }
+    };
+
+    // 2) 과목 영역별(lang/math/eng/play) 특화 칭찬절 & 보완 코칭절
+    const DOMAIN_CONTENT = {
+      // 눈높이 국어, 눈높이 한글, 눈높이 한자
+      lang: {
+        praise: {
+          basic: [
+            { tag: '독해', role: 'praise', connect: '글의 핵심 내용을 차분히 파악하며,', end: '지문을 꼼꼼히 읽는 힘이 좋아지고 있어요!' },
+            { tag: '어휘', role: 'praise', connect: '새로운 낱말과 표현을 잘 익히고,', end: '어휘 이해력이 날마다 자라고 있습니다.' },
+            { tag: '쓰기', role: 'praise', connect: '글씨를 바르고 정성껏 써 내려가며,', end: '문장 이해력과 표현력이 함께 자라고 있어요!' }
+          ],
+          base: [
+            { tag: '읽기', role: 'praise', connect: '낱말과 문장을 소리 내어 잘 읽으며,', end: '글 읽기에 점점 자신감이 붙고 있어요!' },
+            { tag: '어휘', role: 'praise', connect: '기초 낱말의 뜻을 차근차근 익히고,', end: '읽기와 쓰기 기초가 단단해지고 있습니다.' }
+          ],
+          top: [
+            { tag: '독해', role: 'praise', connect: '글의 맥락과 주제를 정확히 읽어내며,', end: '깊이 있는 독해력과 어휘력을 갖추고 있어요!' },
+            { tag: '사고력', role: 'praise', connect: '지문의 근거를 찾아 논리적으로 답하며,', end: '언어 사고력과 문해 완성도가 매우 높습니다.' }
+          ]
+        },
+        coach: {
+          basic: [
+            { tag: '독해코칭', text: '지문 속 핵심 낱말에 밑줄을 그으며 읽는 습관을 더하면 독해 정확도가 더욱 높아져요.' },
+            { tag: '어휘코칭', text: '새로 나온 낱말의 뜻을 문장 속에서 한 번 더 확인해 보면 어휘력이 훨씬 탄탄해집니다.' },
+            { tag: '읽기코칭', text: '문장을 끝까지 소리 내어 또박또박 읽는 연습을 더하면 내용 파악이 한결 쉬워져요.' },
+            { tag: '쓰기코칭', text: '글자의 획순과 띄어쓰기를 한 번 더 살피며 쓰는 습관을 더하면 더욱 완벽해질 거예요.' }
+          ],
+          base: [
+            { tag: '읽기코칭', text: '매일 10분씩 교재를 소리 내어 읽으며 낱말을 익히면 읽기 자신감이 크게 자랄 거예요.' },
+            { tag: '기초코칭', text: '그림과 낱말을 연결해 뜻을 떠올려 보는 연습을 더하면 글 이해가 훨씬 즐거워집니다.' },
+            { tag: '쓰기코칭', text: '바른 자세로 한 글자씩 천천히 따라 쓰는 연습을 이어가면 기초가 더욱 단단해져요.' }
+          ],
+          top: [
+            { tag: '심화독해', text: '긴 지문에서도 문단별 중심 생각을 요약해 보는 연습을 더하면 상위권 문해력이 굳건해져요.' },
+            { tag: '어휘확장', text: '비슷한 뜻과 반대말 등 어휘의 폭을 넓혀가면 고난도 독해 문항도 거뜬히 해결할 수 있어요.' },
+            { tag: '정확도', text: '질문이 요구하는 조건을 끝까지 정확히 확인하는 습관을 더하면 실수를 완벽히 줄일 수 있어요.' }
+          ]
+        }
+      },
+
+      // 눈높이 수학, 눈높이 사고력 수학
+      math: {
+        praise: {
+          basic: [
+            { tag: '연산', role: 'praise', connect: '풀이 과정을 차근차근 적어 내려가며,', end: '연산 정확도와 문제 해결력이 좋아지고 있어요!' },
+            { tag: '사고력', role: 'praise', connect: '문제의 원리를 스스로 생각해 내며,', end: '수학적 사고력이 날마다 자라고 있습니다.' },
+            { tag: '집중', role: 'praise', connect: '숫자와 기호를 꼼꼼히 살피며 풀어내어,', end: '스스로 해내는 수학 자신감이 자라고 있어요!' }
+          ],
+          base: [
+            { tag: '기초연산', role: 'praise', connect: '기초 수 개념과 연산 원리를 잘 익히며,', end: '수학에 대한 흥미와 자신감이 커지고 있어요!' },
+            { tag: '원리', role: 'praise', connect: '한 문제씩 원리를 이해하며 따라오고,', end: '기초 연산 실력이 차근차근 단단해지고 있습니다.' }
+          ],
+          top: [
+            { tag: '응용력', role: 'praise', connect: '응용·사고력 문제에서도 강점을 보이며,', end: '논리적 문제 해결 전략이 매우 뛰어납니다.' },
+            { tag: '사고력', role: 'praise', connect: '다양한 풀이 방법을 스스로 탐색하며,', end: '깊이 있는 수학적 사고력이 빛나고 있어요!' }
+          ]
+        },
+        coach: {
+          basic: [
+            { tag: '검산코칭', text: '풀이 과정을 줄 맞추어 적고 답을 한 번 더 검산하는 습관을 더하면 실수를 크게 줄여요.' },
+            { tag: '조건분석', text: '문장제 문제에서 구하려는 조건에 동그라미 치며 읽으면 문제 해결력이 한층 높아집니다.' },
+            { tag: '원리코칭', text: '공식만 외우기보다 풀이 원리를 말로 설명해 보는 연습을 더하면 개념이 오래 기억돼요.' }
+          ],
+          base: [
+            { tag: '기초연산', text: '지금처럼 기본 연산 문제를 꾸준히 반복해 익히면 수 감각이 더욱 단단하게 자리 잡을 거예요.' },
+            { tag: '차분풀이', text: '빠르게 풀기보다 자릿수를 맞추어 차분히 계산하는 연습을 더하면 정답률이 쑥 올라가요.' },
+            { tag: '원리이해', text: '틀린 문제도 왜 그렇게 풀리는지 원리를 다시 짚어보면 수학 자신감이 훨씬 커질 거예요.' }
+          ],
+          top: [
+            { tag: '심화도전', text: '풀이 후 검산으로 사소한 계산 실수만 줄인다면 심화·응용 영역에서도 완벽해질 거예요.' },
+            { tag: '사고확장', text: '한 문제를 여러 가지 방법으로 해결해 보는 사고력 확장을 이어가면 크게 도약할 수 있어요.' },
+            { tag: '전략분석', text: '고난도 문항의 단서를 체계적으로 정리하는 연습을 더하면 최상위권 실력이 더욱 굳건해져요.' }
+          ]
+        }
+      },
+
+      // 눈높이 영어
+      eng: {
+        praise: {
+          basic: [
+            { tag: '발음읽기', role: 'praise', connect: '영어 문장을 자신 있게 소리 내어 읽으며,', end: '듣기와 읽기 감각이 날마다 좋아지고 있어요!' },
+            { tag: '표현력', role: 'praise', connect: '핵심 단어와 문장 패턴을 잘 익히고,', end: '영어에 대한 흥미와 자신감이 자라고 있습니다.' }
+          ],
+          base: [
+            { tag: '파닉스', role: 'praise', connect: '알파벳 소리와 기초 단어를 즐겁게 익히며,', end: '영어 학습에 안정적으로 적응하고 있어요!' },
+            { tag: '듣기', role: 'praise', connect: '음원을 귀 기울여 듣고 따라 말하는 태도가 좋고,', end: '기초 영어 표현력이 차근차근 자라고 있습니다.' }
+          ],
+          top: [
+            { tag: '문장력', role: 'praise', connect: '문장 구조를 정확히 이해하고 활용하며,', end: '영어 독해와 표현 완성도가 매우 뛰어납니다.' },
+            { tag: '어휘감각', role: 'praise', connect: '다양한 영어 표현을 자연스럽게 흡수하며,', end: '높은 수준의 영어 사고력을 보여주고 있어요!' }
+          ]
+        },
+        coach: {
+          basic: [
+            { tag: '음독코칭', text: '원어민 음원을 듣고 큰 소리로 따라 읽는 연습을 더하면 발음과 문장 감각이 훨씬 좋아져요.' },
+            { tag: '단어코칭', text: '새로운 영어 단어를 소리 내어 읽으며 뜻을 함께 떠올리면 어휘 기억력이 배가 됩니다.' },
+            { tag: '문장코칭', text: '배운 핵심 문장 패턴을 하루 세 번씩 소리 내어 말해 보면 자연스럽게 입에 붙을 거예요.' }
+          ],
+          base: [
+            { tag: '파닉스코칭', text: '음원을 들으며 손가락으로 글자를 짚어 읽는 습관을 더하면 영어 읽기가 훨씬 쉬워져요.' },
+            { tag: '기초표현', text: '매일 짧은 시간이라도 즐겁게 따라 말하며 반복하면 영어에 대한 자신감이 쑥쑥 자랍니다.' }
+          ],
+          top: [
+            { tag: '심화독해', text: '영어 지문의 시제와 문맥 단서를 꼼꼼히 확인하는 연습을 더하면 독해 정확도가 완벽해져요.' },
+            { tag: '표현확장', text: '배운 문장 구조를 활용해 스스로 새 문장을 만들어 보면 영어 활용력이 한 단계 도약해요.' }
+          ]
+        }
+      },
+
+      // 눈높이 놀이똑똑
+      play: {
+        praise: {
+          basic: [
+            { tag: '탐구심', role: 'praise', connect: '호기심을 갖고 즐겁게 활동에 참여하며,', end: '관찰력과 기초 인지 능력이 쑥쑥 자라고 있어요!' },
+            { tag: '표현력', role: 'praise', connect: '그림과 교구를 통해 생각을 밝게 표현하며,', end: '배움을 놀이처럼 즐기는 태도가 매우 좋습니다.' }
+          ],
+          base: [
+            { tag: '적응력', role: 'praise', connect: '선생님과 눈을 맞추며 즐겁게 활동하고,', end: '학습 놀이에 안정적으로 잘 적응하고 있어요!' },
+            { tag: '소근육', role: 'praise', connect: '선을 긋고 붙이는 활동을 차근차근 해내며,', end: '집중하는 시간과 자신감이 점점 늘고 있어요!' }
+          ],
+          top: [
+            { tag: '인지력', role: 'praise', connect: '규칙과 원리를 빠르게 이해하고 응용하며,', end: '사고력과 표현력이 또래보다 한층 돋보입니다.' }
+          ]
+        },
+        coach: {
+          basic: [
+            { tag: '관찰코칭', text: '그림 속 사물의 모양과 색깔을 이야기 나누며 관찰하는 놀이를 더하면 인지력이 더욱 자라요.' },
+            { tag: '규칙코칭', text: '활동 순서를 끝까지 듣고 차근차근 따라 해 보는 연습을 더하면 집중력이 한층 탄탄해집니다.' }
+          ],
+          base: [
+            { tag: '흥미코칭', text: '가정에서도 교재 속 그림을 함께 보며 칭찬해 주시면 배움에 대한 즐거움이 훨씬 커질 거예요.' },
+            { tag: '소근육코칭', text: '연필을 바르게 잡고 천천히 선을 이어 보는 놀이를 반복하면 표현력과 자신감이 함께 자라요.' }
+          ],
+          top: [
+            { tag: '사고확장', text: '활동 후 왜 그렇게 생각했는지 아이의 이야기를 들어주시면 논리적 표현력이 크게 확장돼요.' }
+          ]
+        }
       }
     };
 
     let currentEditingType = 'praise';
     let currentStudentType = 'basic';
+    let currentSubjectName = '눈높이 수학';
     let preparedShareFile = null;
     let preparedShareDataUrl = '';
     let preparedMemberName = '회원';
 
     window.addEventListener('DOMContentLoaded', () => {
-      // 카카오톡 인앱 브라우저 감지
       const ua = navigator.userAgent.toLowerCase();
       if (ua.includes('kakaotalk')) {
         document.getElementById('inappBanner').classList.add('show');
@@ -1226,18 +1447,72 @@
       const savedAcademy = localStorage.getItem('daekyo_academy_name');
       const savedPhone = localStorage.getItem('daekyo_academy_phone');
       const savedTeacher = localStorage.getItem('daekyo_teacher_name');
+      const savedSubject = localStorage.getItem('daekyo_subject_name');
+
       if (savedAcademy) document.getElementById('outAcademy').textContent = savedAcademy;
       if (savedPhone) document.getElementById('outPhone').textContent = savedPhone;
       if (savedTeacher) document.getElementById('outTeacher').textContent = savedTeacher;
+      if (savedSubject) {
+        currentSubjectName = savedSubject;
+        document.getElementById('outSubject').textContent = savedSubject;
+      }
 
       document.getElementById('outTeacher').addEventListener('blur', () => {
         localStorage.setItem('daekyo_teacher_name', document.getElementById('outTeacher').textContent.trim());
       });
 
+      renderSubjectOptions();
       renderAttitudeTable();
     });
 
-    // 카카오톡 인앱 브라우저 -> 외부 브라우저 강제 전환
+    function getCurrentDomain() {
+      const found = SUBJECT_LIST.find(s => s.name === currentSubjectName);
+      return found ? found.domain : 'math';
+    }
+
+    // 과목 스크롤 목록 렌더링
+    function renderSubjectOptions() {
+      const container = document.getElementById('subjectScrollList');
+      container.innerHTML = '';
+
+      SUBJECT_LIST.forEach(subj => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `subject-option-btn ${subj.name === currentSubjectName ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span>${subj.name}</span>
+          <span class="subject-domain-tag">${subj.label}</span>
+        `;
+        btn.onclick = () => {
+          selectSubject(subj.name);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function openSubjectModal() {
+      renderSubjectOptions();
+      document.getElementById('subjectModal').classList.add('open');
+    }
+
+    function selectSubject(subjectName) {
+      currentSubjectName = subjectName;
+      document.getElementById('outSubject').textContent = subjectName;
+      localStorage.setItem('daekyo_subject_name', subjectName);
+      closeModal('subjectModal');
+
+      // 과목 변경 시 현재 리포트의 기본 멘트도 해당 과목에 맞게 즉시 갱신
+      const praiseList = buildPresetsForType(currentStudentType, 'praise');
+      const improveList = buildPresetsForType(currentStudentType, 'improve');
+      if (praiseList.length > 0) document.getElementById('outPraise').textContent = praiseList[0].text;
+      if (improveList.length > 0) document.getElementById('outImprove').textContent = improveList[0].text;
+    }
+
+    function switchModalToSubject() {
+      closeModal('commentModal');
+      openSubjectModal();
+    }
+
     function openInExternalBrowser() {
       const currentUrl = window.location.href;
       const ua = navigator.userAgent.toLowerCase();
@@ -1303,41 +1578,64 @@
       return copy;
     }
 
+    /**
+     * 과목 영역(lang/math/eng/play) + 학생 유형(basic/base/top) 결합 AI 문구 조합기
+     * - 칭찬 포인트: 과목 특화 칭찬절 + 공통 태도/성장절을 80자 이내로 자연 결합
+     * - 보완 포인트: 공통 긍정 인정절 + 선택 과목 전용 코칭절을 80자 이내로 자연 결합
+     */
     function buildPresetsForType(studentType, mode) {
-      const pool = STATEMENT_POOLS[studentType];
+      const domain = getCurrentDomain();
+      const commonPool = COMMON_POOLS[studentType];
+      const domainData = DOMAIN_CONTENT[domain];
       const results = [];
       const usedTexts = new Set();
 
       if (mode === 'praise') {
-        const praisePool = shuffleArray(pool.clauses.filter(c => c.role === 'praise' || c.role === 'both'));
+        const domainPraises = shuffleArray(domainData.praise[studentType] || domainData.praise.basic);
+        const commonClauses = shuffleArray(commonPool.clauses);
 
-        for (let i = 0; i < praisePool.length && results.length < 5; i++) {
-          const first = praisePool[i];
-          const second = praisePool.find(c =>
-            c !== first &&
-            c.tag !== first.tag &&
-            (`${first.connect} ${c.end}`).length <= 80 &&
-            !usedTexts.has(`${first.connect} ${c.end}`)
+        // 1~3번: 과목 특화 칭찬절 + 공통 태도/성장절 조합
+        for (let i = 0; i < domainPraises.length && results.length < 3; i++) {
+          const dp = domainPraises[i];
+          const cc = commonClauses.find(c =>
+            c.tag !== dp.tag &&
+            (`${dp.connect} ${c.end}`).length <= 80 &&
+            !usedTexts.has(`${dp.connect} ${c.end}`)
           );
-
-          if (second) {
-            const combined = `${first.connect} ${second.end}`;
-            usedTexts.add(combined);
+          if (cc) {
+            const text = `${dp.connect} ${cc.end}`;
+            usedTexts.add(text);
             results.push({
-              badge: `${pool.label} · ${first.tag}+${second.tag}`,
-              text: combined
+              badge: `${currentSubjectName} · ${dp.tag}+${cc.tag}`,
+              text
+            });
+          }
+        }
+
+        // 4~5번: 공통 태도절 + 과목 특화 칭찬 종결절 조합
+        for (let i = 0; i < commonClauses.length && results.length < 5; i++) {
+          const cc = commonClauses[i];
+          const dp = domainPraises.find(d =>
+            d.tag !== cc.tag &&
+            (`${cc.connect} ${d.end}`).length <= 80 &&
+            !usedTexts.has(`${cc.connect} ${d.end}`)
+          );
+          if (dp) {
+            const text = `${cc.connect} ${dp.end}`;
+            usedTexts.add(text);
+            results.push({
+              badge: `${currentSubjectName} · ${cc.tag}+${dp.tag}`,
+              text
             });
           }
         }
       } else {
-        const basePool = shuffleArray(pool.clauses.filter(c => c.role === 'both' || c.role === 'praise'));
-        const coachPool = shuffleArray([
-          ...pool.improveCoaches,
-          ...pool.clauses.filter(c => c.role === 'coach').map(c => ({ tag: c.tag, text: c.end }))
-        ]);
+        // 보완 포인트: 긍정 인정절 + 선택 과목 전용 코칭절 조합
+        const basePool = shuffleArray(commonPool.clauses);
+        const coachPool = shuffleArray(domainData.coach[studentType] || domainData.coach.basic);
 
-        for (let i = 0; i < coachPool.length && results.length < 5; i++) {
-          const coach = coachPool[i];
+        for (let i = 0; i < 5; i++) {
+          const coach = coachPool[i % coachPool.length];
           const base = basePool.find(b =>
             b.tag !== coach.tag &&
             (`${b.connect} ${coach.text}`).length <= 80 &&
@@ -1348,7 +1646,7 @@
           if (!usedTexts.has(finalText) && finalText.length <= 80) {
             usedTexts.add(finalText);
             results.push({
-              badge: `${pool.label} · ${coach.tag} 코칭`,
+              badge: `${currentSubjectName} · ${coach.tag}`,
               text: finalText
             });
           }
@@ -1363,6 +1661,8 @@
       const modal = document.getElementById('commentModal');
       const titleEl = document.getElementById('modalTitle');
       const customInput = document.getElementById('customCommentInput');
+
+      document.getElementById('modalSubjectLabel').textContent = currentSubjectName;
 
       const currentText = (type === 'praise')
         ? document.getElementById('outPraise').textContent.trim()
@@ -1461,7 +1761,7 @@
       reader.readAsDataURL(file);
     }
 
-    // 2480x3508px (300dpi A4) 고해상도 렌더링
+    // 2480x3508px (300dpi A4) 고해상도 렌더링 (선택 안내 태그 및 드롭다운 배지 숨김 처리)
     async function generateHighResCanvas() {
       await document.fonts.ready;
       const target = document.getElementById('report-canvas');
@@ -1471,7 +1771,7 @@
       clone.style.left = '-9999px';
       clone.style.top = '0';
 
-      clone.querySelectorAll('.select-hint-tag').forEach(el => el.remove());
+      clone.querySelectorAll('.select-hint-tag, .subject-arrow-badge').forEach(el => el.remove());
 
       document.body.appendChild(clone);
 
@@ -1496,10 +1796,6 @@
       link.click();
     }
 
-    /**
-     * 1단계: 이미지를 먼저 생성하여 파일 객체로 준비한 뒤 확인 창 오픈
-     * (비동기 대기 시간으로 인한 모바일 브라우저 공유 차단 방지)
-     */
     async function prepareKakaoShare() {
       const btn = document.getElementById('kakaoMainBtn');
       const originalText = btn.innerHTML;
@@ -1537,9 +1833,6 @@
       }
     }
 
-    /**
-     * 2단계: 사용자 직접 터치 이벤트 안에서 0.01초 만에 즉시 navigator.share 실행
-     */
     async function executeInstantShare() {
       if (!preparedShareFile) return;
 
