@@ -34,7 +34,7 @@
     .inapp-banner {
       display: none;
       width: 100%;
-      max-width: 620px;
+      max-width: 680px;
       background: #191919;
       color: #fee500;
       padding: 12px 16px;
@@ -68,12 +68,12 @@
       z-index: 100;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 50px;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: center;
       margin-bottom: 18px;
@@ -81,7 +81,7 @@
     }
 
     .guide-tip {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #005c32;
       padding-right: 10px;
@@ -89,16 +89,16 @@
     }
 
     .btn {
-      padding: 9px 16px;
+      padding: 8px 14px;
       border: none;
       border-radius: 24px;
       font-family: 'Noto Sans KR', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: transform 0.1s ease, background 0.15s ease;
     }
     .btn:active { transform: scale(0.97); }
@@ -106,8 +106,34 @@
     .btn-kakao:hover { background: #f5dc00; }
     .btn-primary { background: #00854a; color: #fff; }
     .btn-primary:hover { background: #005c32; }
+    .btn-link { background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc; }
+    .btn-link:hover { background: #bae6fd; }
     .btn-outline { background: #f8fafc; color: #1e293b; border: 1.5px solid #94a3b8; }
     .btn-outline:hover { background: #e2e8f0; }
+
+    /* 토스트 알림 배너 */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     /* A4 캔버스 래퍼 */
     .canvas-wrapper {
@@ -260,10 +286,11 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      font-size: 23px;
+      font-size: 21px;
       font-weight: 900;
       color: #0f172a;
       user-select: none;
+      letter-spacing: -0.5px;
     }
     .subject-arrow-badge {
       font-size: 14px;
@@ -273,6 +300,7 @@
       padding: 4px 10px;
       border-radius: 10px;
       white-space: nowrap;
+      margin-left: 6px;
     }
 
     /* 3. LEARNING STATUS */
@@ -623,7 +651,7 @@
     }
 
     /* ==========================================================================
-       모달 공통 / 과목 스크롤 선택기 / AI 문구 조합기 / 모바일 발송 창
+       모달 공통 / 과목 스크롤 선택기 / AI 문구 조합기 / 전용 링크 / 모바일 발송 창
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -681,9 +709,61 @@
     }
     .close-btn:hover { background: #e2e8f0; }
 
+    /* 전용 링크 복사 모달 내부 UI */
+    .link-form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .link-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .link-field label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+    }
+    .link-field input {
+      width: 100%;
+      padding: 10px 13px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .link-field input:focus {
+      outline: none;
+      border-color: #0284c7;
+    }
+    .generated-url-box {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #334155;
+      word-break: break-all;
+      line-height: 1.45;
+      user-select: all;
+    }
+    .link-tip-box {
+      background: #fefce8;
+      border: 1.5px solid #fde047;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #854d0e;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+
     /* 과목 스크롤 선택 리스트 */
     .subject-scroll-list {
-      max-height: 320px;
+      max-height: 350px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -964,7 +1044,7 @@
     @media print {
       @page { size: A4 portrait; margin: 0; }
       body { background: #fff; padding: 0; display: block; }
-      .floating-bar, .modal-backdrop, .select-hint-tag, .subject-arrow-badge, .inapp-banner { display: none !important; }
+      .floating-bar, .modal-backdrop, .select-hint-tag, .subject-arrow-badge, .inapp-banner, .toast-msg { display: none !important; }
       .canvas-wrapper { width: 210mm; height: 297mm; box-shadow: none; border-radius: 0; }
       #report-canvas {
         transform: scale(0.7937);
@@ -991,11 +1071,15 @@
 
   <!-- 상단 간편 액션 바 -->
   <div class="floating-bar">
-    <span class="guide-tip">💡 과목·동그라미·사진·칭찬/보완 박스를 터치해 선택하세요</span>
+    <span class="guide-tip">💡 과목·동그라미·사진·칭찬/보완 박스를 터치하세요</span>
     <button type="button" class="btn btn-kakao" id="kakaoMainBtn" onclick="prepareKakaoShare()">💬 카카오톡 발송</button>
-    <button type="button" class="btn btn-primary" onclick="downloadHighResPNG()">🖼️ 고해상도 PNG 저장</button>
-    <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ A4 인쇄 / PDF</button>
+    <button type="button" class="btn btn-primary" onclick="downloadHighResPNG()">🖼️ PNG 저장</button>
+    <button type="button" class="btn btn-link" onclick="openPersonalLinkModal()">🔗 내 전용 링크 복사</button>
+    <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ 인쇄/PDF</button>
   </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast-msg" id="toastMsg">✅ 내 전용 링크가 복사되었습니다!</div>
 
   <!-- 숨김 파일 입력 -->
   <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
@@ -1036,7 +1120,7 @@
         </div>
         <div class="info-card">
           <span class="info-label">선생님</span>
-          <div class="info-value" id="outTeacher" contenteditable="true" spellcheck="false">이서연</div>
+          <div class="info-value" id="outTeacher" contenteditable="true" spellcheck="false" onblur="saveProfileInfo()">이서연</div>
         </div>
         <div class="info-card subject-card" onclick="openSubjectModal()" title="터치하여 학습과목 선택">
           <span class="info-label">학습과목</span>
@@ -1139,9 +1223,45 @@
 
       <!-- FOOTER -->
       <footer class="footer-area">
-        <span id="outAcademy" class="footer-edit" contenteditable="true" spellcheck="false" onblur="saveAcademyInfo()">눈높이 러닝센터</span>
-        <span id="outPhone" class="footer-edit" contenteditable="true" spellcheck="false" onblur="saveAcademyInfo()">031-000-0000</span>
+        <span id="outAcademy" class="footer-edit" contenteditable="true" spellcheck="false" onblur="saveProfileInfo()">눈높이 러닝센터</span>
+        <span id="outPhone" class="footer-edit" contenteditable="true" spellcheck="false" onblur="saveProfileInfo()">031-000-0000</span>
       </footer>
+    </div>
+  </div>
+
+  <!-- 내 전용 링크 생성 및 복사 팝업 모달 -->
+  <div class="modal-backdrop" id="linkModal" onclick="closeModalOnBackdrop(event, 'linkModal')">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-top">
+        <h2>🔗 선생님/학원 전용 맞춤 링크 생성기</h2>
+        <button type="button" class="close-btn" onclick="closeModal('linkModal')">✕</button>
+      </div>
+
+      <div class="link-tip-box">
+        💡 아래 정보를 한 번만 입력해 전용 링크를 복사해 두세요.<br/>
+        해당 링크로 접속하면 <strong>학원명·선생님·전화번호가 자동 입력</strong>된 상태로 열립니다.
+      </div>
+
+      <div class="link-form-grid">
+        <div class="link-field">
+          <label for="linkAcademyInput">학원 / 러닝센터명</label>
+          <input type="text" id="linkAcademyInput" placeholder="예: 영통눈높이러닝센터" oninput="updateGeneratedUrl()" />
+        </div>
+        <div class="link-field">
+          <label for="linkTeacherInput">선생님 성함</label>
+          <input type="text" id="linkTeacherInput" placeholder="예: 김지영" oninput="updateGeneratedUrl()" />
+        </div>
+        <div class="link-field">
+          <label for="linkPhoneInput">학원 / 상담 전화번호</label>
+          <input type="text" id="linkPhoneInput" placeholder="예: 031-202-1234" oninput="updateGeneratedUrl()" />
+        </div>
+      </div>
+
+      <div class="generated-url-box" id="generatedUrlDisplay"></div>
+
+      <button type="button" class="btn btn-primary" style="justify-content: center; padding: 13px; font-size: 15px;" onclick="copyAndApplyPersonalLink()">
+        📋 전용 링크 복사 & 현재 화면에 바로 적용하기
+      </button>
     </div>
   </div>
 
@@ -1164,20 +1284,17 @@
         <button type="button" class="close-btn" onclick="closeModal('commentModal')">✕</button>
       </div>
 
-      <!-- 현재 적용된 과목 안내 바 -->
       <div class="active-subject-banner">
         <span>📘 적용 과목: <strong id="modalSubjectLabel">눈높이 수학</strong> (과목 특화 문구 자동 반영)</span>
         <button type="button" class="btn-change-subj" onclick="switchModalToSubject()">과목 변경</button>
       </div>
 
-      <!-- 3가지 학생 유형 선택 탭 -->
       <div class="type-tabs" id="typeTabs">
         <button type="button" class="type-tab active" data-type="basic" onclick="selectStudentType('basic')">🌱 기본 칭찬형</button>
         <button type="button" class="type-tab" data-type="base" onclick="selectStudentType('base')">💛 기초 학생 안심형</button>
         <button type="button" class="type-tab" data-type="top" onclick="selectStudentType('top')">🔥 상위권 자극형</button>
       </div>
 
-      <!-- AI 조합 컨트롤 바 -->
       <div class="ai-toolbar">
         <span class="ai-desc">선택 과목과 유형에 맞춰 80자 이내로 자동 조합했습니다</span>
         <button type="button" class="btn-shuffle" onclick="regeneratePresets()">🎲 AI 문구 새로 조합</button>
@@ -1228,7 +1345,6 @@
     const GRADES = ['매우 좋음', '좋음', '보통', '노력 필요'];
     const DEFAULT_STATE = { '집중력': '매우 좋음', '과제수행': '좋음', '자기주도': '매우 좋음', '이해도': '좋음' };
 
-    // 7개 지정 과목 및 영역 매핑
     const SUBJECT_LIST = [
       { name: '눈높이 국어', domain: 'lang', label: '독해·어휘' },
       { name: '눈높이 수학', domain: 'math', label: '연산·문제해결' },
@@ -1236,10 +1352,10 @@
       { name: '눈높이 영어', domain: 'eng', label: '듣기·읽기·표현' },
       { name: '눈높이 한글', domain: 'lang', label: '글자·낱말·읽기' },
       { name: '눈높이 한자', domain: 'lang', label: '한자·어휘·필순' },
-      { name: '눈높이 놀이똑똑', domain: 'play', label: '탐구·인지·놀이' }
+      { name: '눈높이 놀이똑똑', domain: 'play', label: '탐구·인지·놀이' },
+      { name: '눈높이 독서프로그램', domain: 'reading', label: '유아독서·그림책' }
     ];
 
-    // 1) 공통 3대 유형 기반 문장 풀 (사용자 제공 70개 핵심 문장 구조화)
     const COMMON_POOLS = {
       basic: {
         label: '🌱 기본 칭찬형',
@@ -1292,9 +1408,7 @@
       }
     };
 
-    // 2) 과목 영역별(lang/math/eng/play) 특화 칭찬절 & 보완 코칭절
     const DOMAIN_CONTENT = {
-      // 눈높이 국어, 눈높이 한글, 눈높이 한자
       lang: {
         praise: {
           basic: [
@@ -1330,8 +1444,6 @@
           ]
         }
       },
-
-      // 눈높이 수학, 눈높이 사고력 수학
       math: {
         praise: {
           basic: [
@@ -1366,8 +1478,6 @@
           ]
         }
       },
-
-      // 눈높이 영어
       eng: {
         praise: {
           basic: [
@@ -1399,8 +1509,6 @@
           ]
         }
       },
-
-      // 눈높이 놀이똑똑
       play: {
         praise: {
           basic: [
@@ -1428,6 +1536,39 @@
             { tag: '사고확장', text: '활동 후 왜 그렇게 생각했는지 아이의 이야기를 들어주시면 논리적 표현력이 크게 확장돼요.' }
           ]
         }
+      },
+      reading: {
+        praise: {
+          basic: [
+            { tag: '책흥미', role: 'praise', connect: '그림책 이야기에 눈을 반짝이며 귀 기울이고,', end: '책을 즐겁게 가까이하는 독서 습관이 자라고 있어요!' },
+            { tag: '상상표현', role: 'praise', connect: '주인공의 마음과 장면을 자기만의 말로 표현하며,', end: '상상력과 말하기 어휘력이 날마다 풍부해지고 있습니다.' },
+            { tag: '독서몰입', role: 'praise', connect: '책장을 한 장씩 차분히 넘기며 이야기에 푹 빠져들고,', end: '글과 그림을 함께 읽어내는 집중력이 매우 훌륭해요!' }
+          ],
+          base: [
+            { tag: '독서친숙', role: 'praise', connect: '선생님과 함께 책 보는 시간을 즐거워하며,', end: '책과 친해지는 첫걸음을 기분 좋게 내딛고 있어요!' },
+            { tag: '그림관찰', role: 'praise', connect: '그림 속 등장인물과 사물을 호기심 가득 살펴보며,', end: '이야기에 귀 기울이는 시간이 점점 늘고 있습니다.' }
+          ],
+          top: [
+            { tag: '줄거리이해', role: 'praise', connect: '이야기의 흐름과 인물의 감정을 깊이 있게 이해하며,', end: '풍부한 어휘력과 창의적 사고력이 한층 돋보입니다.' },
+            { tag: '창의확장', role: 'praise', connect: '책을 읽고 다음 장면을 스스로 상상해 이야기하며,', end: '독서 이해력과 문해력의 기초가 매우 탄탄합니다.' }
+          ]
+        },
+        coach: {
+          basic: [
+            { tag: '대화독서', text: '가정에서 그림책을 읽은 뒤 가장 기억에 남는 장면을 물어봐 주시면 이야기 표현력이 쑥쑥 자라요.' },
+            { tag: '어휘놀이', text: '책 속 재미있는 의성어와 의태어를 함께 소리 내어 읽어 주시면 어휘 감각이 더욱 풍부해집니다.' },
+            { tag: '독서루틴', text: '잠자리 전 10분씩 부모님과 나란히 앉아 책 읽는 시간을 이어가면 평생 독서 습관이 단단해져요.' }
+          ],
+          base: [
+            { tag: '그림읽기', text: '글자보다 그림 속 표정과 행동을 손가락으로 짚어 이야기 나누면 책 읽기가 훨씬 즐거워질 거예요.' },
+            { tag: '짧은독서', text: '아이가 좋아하는 짧은 그림책을 여러 번 반복해 읽어 주시면 책에 대한 친숙함과 집중력이 커져요.' },
+            { tag: '칭찬격려', text: '책을 끝까지 덮었을 때 아낌없이 칭찬해 주시면 스스로 책을 펼치는 즐거움이 크게 자랍니다.' }
+          ],
+          top: [
+            { tag: '상상확장', text: '이야기 뒷부분을 아이와 함께 새롭게 지어보는 놀이를 더하면 창의적 사고력이 한 단계 도약해요.' },
+            { tag: '주제탐구', text: '비슷한 주제의 다른 그림책과 연결해 이야기 나누면 배경지식과 문해 깊이가 더욱 넓어집니다.' }
+          ]
+        }
       }
     };
 
@@ -1444,33 +1585,129 @@
         document.getElementById('inappBanner').classList.add('show');
       }
 
+      // 1. URL 파라미터 최우선 파싱 (?academy=&teacher=&phone=&subject=)
+      const params = new URLSearchParams(window.location.search);
+      const urlAcademy = params.get('academy');
+      const urlTeacher = params.get('teacher');
+      const urlPhone = params.get('phone');
+      const urlSubject = params.get('subject');
+
+      // 2. 기존 localStorage 값 로드
       const savedAcademy = localStorage.getItem('daekyo_academy_name');
       const savedPhone = localStorage.getItem('daekyo_academy_phone');
       const savedTeacher = localStorage.getItem('daekyo_teacher_name');
       const savedSubject = localStorage.getItem('daekyo_subject_name');
 
-      if (savedAcademy) document.getElementById('outAcademy').textContent = savedAcademy;
-      if (savedPhone) document.getElementById('outPhone').textContent = savedPhone;
-      if (savedTeacher) document.getElementById('outTeacher').textContent = savedTeacher;
-      if (savedSubject) {
-        currentSubjectName = savedSubject;
-        document.getElementById('outSubject').textContent = savedSubject;
-      }
+      // URL 파라미터가 있으면 우선 반영 후 localStorage에도 영구 저장
+      const finalAcademy = (urlAcademy && urlAcademy.trim()) ? urlAcademy.trim() : savedAcademy;
+      const finalTeacher = (urlTeacher && urlTeacher.trim()) ? urlTeacher.trim() : savedTeacher;
+      const finalPhone = (urlPhone && urlPhone.trim()) ? urlPhone.trim() : savedPhone;
+      const finalSubject = (urlSubject && urlSubject.trim()) ? urlSubject.trim() : savedSubject;
 
-      document.getElementById('outTeacher').addEventListener('blur', () => {
-        localStorage.setItem('daekyo_teacher_name', document.getElementById('outTeacher').textContent.trim());
-      });
+      if (finalAcademy) {
+        document.getElementById('outAcademy').textContent = finalAcademy;
+        localStorage.setItem('daekyo_academy_name', finalAcademy);
+      }
+      if (finalTeacher) {
+        document.getElementById('outTeacher').textContent = finalTeacher;
+        localStorage.setItem('daekyo_teacher_name', finalTeacher);
+      }
+      if (finalPhone) {
+        document.getElementById('outPhone').textContent = finalPhone;
+        localStorage.setItem('daekyo_academy_phone', finalPhone);
+      }
+      if (finalSubject && SUBJECT_LIST.some(s => s.name === finalSubject)) {
+        currentSubjectName = finalSubject;
+        document.getElementById('outSubject').textContent = finalSubject;
+        localStorage.setItem('daekyo_subject_name', finalSubject);
+      }
 
       renderSubjectOptions();
       renderAttitudeTable();
     });
+
+    function showToast(message) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function saveProfileInfo() {
+      const academy = document.getElementById('outAcademy').textContent.trim();
+      const phone = document.getElementById('outPhone').textContent.trim();
+      const teacher = document.getElementById('outTeacher').textContent.trim();
+
+      if (academy) localStorage.setItem('daekyo_academy_name', academy);
+      if (phone) localStorage.setItem('daekyo_academy_phone', phone);
+      if (teacher) localStorage.setItem('daekyo_teacher_name', teacher);
+    }
+
+    // 전용 링크 생성 모달 열기
+    function openPersonalLinkModal() {
+      saveProfileInfo();
+      document.getElementById('linkAcademyInput').value = document.getElementById('outAcademy').textContent.trim();
+      document.getElementById('linkTeacherInput').value = document.getElementById('outTeacher').textContent.trim();
+      document.getElementById('linkPhoneInput').value = document.getElementById('outPhone').textContent.trim();
+      updateGeneratedUrl();
+      document.getElementById('linkModal').classList.add('open');
+    }
+
+    function updateGeneratedUrl() {
+      const academy = document.getElementById('linkAcademyInput').value.trim();
+      const teacher = document.getElementById('linkTeacherInput').value.trim();
+      const phone = document.getElementById('linkPhoneInput').value.trim();
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      if (academy) params.set('academy', academy);
+      if (teacher) params.set('teacher', teacher);
+      if (phone) params.set('phone', phone);
+
+      const fullUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
+      document.getElementById('generatedUrlDisplay').textContent = fullUrl;
+      return fullUrl;
+    }
+
+    async function copyAndApplyPersonalLink() {
+      const academy = document.getElementById('linkAcademyInput').value.trim();
+      const teacher = document.getElementById('linkTeacherInput').value.trim();
+      const phone = document.getElementById('linkPhoneInput').value.trim();
+
+      if (academy) document.getElementById('outAcademy').textContent = academy;
+      if (teacher) document.getElementById('outTeacher').textContent = teacher;
+      if (phone) document.getElementById('outPhone').textContent = phone;
+      saveProfileInfo();
+
+      const fullUrl = updateGeneratedUrl();
+
+      // 브라우저 주소창 URL도 즉시 업데이트
+      window.history.replaceState({}, '', fullUrl);
+
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        showToast('✅ 전용 링크 복사 완료! 카톡에 붙여넣어 보관하세요.');
+      } catch (err) {
+        // 클립보드 권한 제한 시 fallback 복사
+        const tempInput = document.createElement('textarea');
+        tempInput.value = fullUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('✅ 전용 링크 복사 완료! 카톡에 붙여넣어 보관하세요.');
+      }
+
+      closeModal('linkModal');
+    }
 
     function getCurrentDomain() {
       const found = SUBJECT_LIST.find(s => s.name === currentSubjectName);
       return found ? found.domain : 'math';
     }
 
-    // 과목 스크롤 목록 렌더링
     function renderSubjectOptions() {
       const container = document.getElementById('subjectScrollList');
       container.innerHTML = '';
@@ -1501,7 +1738,6 @@
       localStorage.setItem('daekyo_subject_name', subjectName);
       closeModal('subjectModal');
 
-      // 과목 변경 시 현재 리포트의 기본 멘트도 해당 과목에 맞게 즉시 갱신
       const praiseList = buildPresetsForType(currentStudentType, 'praise');
       const improveList = buildPresetsForType(currentStudentType, 'improve');
       if (praiseList.length > 0) document.getElementById('outPraise').textContent = praiseList[0].text;
@@ -1521,11 +1757,6 @@
       } else {
         location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(currentUrl)}`;
       }
-    }
-
-    function saveAcademyInfo() {
-      localStorage.setItem('daekyo_academy_name', document.getElementById('outAcademy').textContent.trim());
-      localStorage.setItem('daekyo_academy_phone', document.getElementById('outPhone').textContent.trim());
     }
 
     function selectStatus(selectedEl) {
@@ -1578,11 +1809,6 @@
       return copy;
     }
 
-    /**
-     * 과목 영역(lang/math/eng/play) + 학생 유형(basic/base/top) 결합 AI 문구 조합기
-     * - 칭찬 포인트: 과목 특화 칭찬절 + 공통 태도/성장절을 80자 이내로 자연 결합
-     * - 보완 포인트: 공통 긍정 인정절 + 선택 과목 전용 코칭절을 80자 이내로 자연 결합
-     */
     function buildPresetsForType(studentType, mode) {
       const domain = getCurrentDomain();
       const commonPool = COMMON_POOLS[studentType];
@@ -1594,7 +1820,6 @@
         const domainPraises = shuffleArray(domainData.praise[studentType] || domainData.praise.basic);
         const commonClauses = shuffleArray(commonPool.clauses);
 
-        // 1~3번: 과목 특화 칭찬절 + 공통 태도/성장절 조합
         for (let i = 0; i < domainPraises.length && results.length < 3; i++) {
           const dp = domainPraises[i];
           const cc = commonClauses.find(c =>
@@ -1612,7 +1837,6 @@
           }
         }
 
-        // 4~5번: 공통 태도절 + 과목 특화 칭찬 종결절 조합
         for (let i = 0; i < commonClauses.length && results.length < 5; i++) {
           const cc = commonClauses[i];
           const dp = domainPraises.find(d =>
@@ -1630,7 +1854,6 @@
           }
         }
       } else {
-        // 보완 포인트: 긍정 인정절 + 선택 과목 전용 코칭절 조합
         const basePool = shuffleArray(commonPool.clauses);
         const coachPool = shuffleArray(domainData.coach[studentType] || domainData.coach.basic);
 
@@ -1761,7 +1984,6 @@
       reader.readAsDataURL(file);
     }
 
-    // 2480x3508px (300dpi A4) 고해상도 렌더링 (선택 안내 태그 및 드롭다운 배지 숨김 처리)
     async function generateHighResCanvas() {
       await document.fonts.ready;
       const target = document.getElementById('report-canvas');
@@ -1826,7 +2048,7 @@
 
         document.getElementById('shareModal').classList.add('open');
       } catch (err) {
-        alert('리포트 이미지 생성 중 오류가 발생했습니다. [고해상도 PNG 저장]을 이용해 주세요.');
+        alert('리포트 이미지 생성 중 오류가 발생했습니다. [PNG 저장]을 이용해 주세요.');
       } finally {
         btn.innerHTML = originalText;
         btn.disabled = false;
